@@ -1,9 +1,10 @@
 /**
- * The yard objects. These are placeholders for real vector art — emoji + label
- * keeps the prototype readable while we test the mechanic with real kids.
+ * The yard objects and all the copy that goes with them.
  *
  * Every `valid` and `why` string is content, not decoration: the explanation is
  * the actual teaching. Keep them one short sentence, aimed at a 7 year old.
+ * The drawings live in `src/art/ItemArt.tsx`, keyed by `id`.
+ *
  * HALACHIC REVIEW REQUIRED before this ships anywhere public.
  */
 
@@ -12,7 +13,6 @@ export type Role = 'wall' | 'schach'
 export interface Item {
   id: string
   label: string
-  emoji: string
   role: Role
   valid: boolean
   /** Shown on a green check. */
@@ -25,7 +25,6 @@ export const ITEMS: Item[] = [
   {
     id: 'palm',
     label: 'Palm branches',
-    emoji: '🌴',
     role: 'schach',
     valid: true,
     praise: 'It grew from the ground and then it was cut. Perfect schach!',
@@ -34,7 +33,6 @@ export const ITEMS: Item[] = [
   {
     id: 'loose-sheet',
     label: 'Loose sheet',
-    emoji: '🛏️',
     role: 'wall',
     valid: false,
     praise: '',
@@ -43,7 +41,6 @@ export const ITEMS: Item[] = [
   {
     id: 'bamboo',
     label: 'Bamboo poles',
-    emoji: '🎋',
     role: 'schach',
     valid: true,
     praise: 'Grows from the ground and lies nice and light on the roof.',
@@ -52,7 +49,6 @@ export const ITEMS: Item[] = [
   {
     id: 'tarp',
     label: 'Plastic tarp',
-    emoji: '🟦',
     role: 'schach',
     valid: false,
     praise: '',
@@ -61,7 +57,6 @@ export const ITEMS: Item[] = [
   {
     id: 'wood-panels',
     label: 'Wooden panels',
-    emoji: '🪵',
     role: 'wall',
     valid: true,
     praise: 'Strong panels that stand up in the wind. That is a real wall!',
@@ -70,7 +65,6 @@ export const ITEMS: Item[] = [
   {
     id: 'pine',
     label: 'Pine branches',
-    emoji: '🌲',
     role: 'schach',
     valid: true,
     praise: 'Great schach, and it makes the whole sukkah smell amazing.',
@@ -79,7 +73,6 @@ export const ITEMS: Item[] = [
   {
     id: 'hole',
     label: 'Wall with a hole',
-    emoji: '🕳️',
     role: 'wall',
     valid: false,
     praise: '',
@@ -88,7 +81,6 @@ export const ITEMS: Item[] = [
   {
     id: 'metal',
     label: 'Metal sheet',
-    emoji: '⬜',
     role: 'schach',
     valid: false,
     praise: '',
@@ -97,7 +89,6 @@ export const ITEMS: Item[] = [
   {
     id: 'canvas',
     label: 'Tied canvas',
-    emoji: '⛺',
     role: 'wall',
     valid: true,
     praise: 'Tied tight to the frame, so it will not flap around.',
@@ -106,7 +97,6 @@ export const ITEMS: Item[] = [
   {
     id: 'mat',
     label: 'Schach mat',
-    emoji: '🧺',
     role: 'schach',
     valid: true,
     praise: 'Only a mat made specially for schach. This one has a hechsher!',
@@ -115,7 +105,6 @@ export const ITEMS: Item[] = [
   {
     id: 'stone',
     label: 'Stone blocks',
-    emoji: '🧱',
     role: 'wall',
     valid: true,
     praise: 'Heavy stone. Nothing is knocking that over.',
@@ -124,7 +113,6 @@ export const ITEMS: Item[] = [
   {
     id: 'board',
     label: 'Wide board',
-    emoji: '🚪',
     role: 'schach',
     valid: false,
     praise: '',

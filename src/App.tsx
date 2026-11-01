@@ -4,15 +4,17 @@ import { YardItem } from './components/YardItem'
 import { ITEMS, SCENE_COPY, type Item } from './game/items'
 import {
   BALCONY_SHADOW,
-  ROOF_SLOTS,
+  FAR,
+  ROOF_BAND,
+  ROOF_SECTIONS,
   SCATTER,
   STAGE,
   SUKKAH_AREA,
-  SUKKAH,
   WALL_SLOTS,
-  center,
   distanceSq,
   inRect,
+  polyCenter,
+  type Poly,
 } from './game/layout'
 import { setMuted, sfx } from './lib/sound'
 
@@ -28,17 +30,14 @@ interface Feedback {
 interface Burst {
   x: number
   y: number
-  kind: 'good' | 'bad'
+  kind: 'good' | 'bad' | 'hint'
   id: number
 }
-
-/** Generous catch area around the roof so kids do not have to aim perfectly. */
-const ROOF_BAND = { x: SUKKAH.left - 24, y: SUKKAH.roofTop - 34, w: SUKKAH.right - SUKKAH.left + 48, h: 104 }
 
 export default function App() {
   const [scale, setScale] = useState(1)
   const [walls, setWalls] = useState<(string | null)[]>(() => WALL_SLOTS.map(() => null))
-  const [roof, setRoof] = useState<(string | null)[]>(() => ROOF_SLOTS.map(() => null))
+  const [roof, setRoof] = useState<(string | null)[]>(() => ROOF_SECTIONS.map(() => null))
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [burst, setBurst] = useState<Burst | null>(null)
   const [isMuted, setIsMuted] = useState(false)
@@ -52,7 +51,7 @@ export default function App() {
   const placedIds = new Set([...walls, ...roof].filter((id): id is string => id !== null))
   const wallCount = walls.filter(Boolean).length
   const roofCount = roof.filter(Boolean).length
-  const won = wallCount === WALL_SLOTS.length && roofCount === ROOF_SLOTS.length
+  const won = wallCount === WALL_SLOTS.length && roofCount === ROOF_SECTIONS.length
 
   // Fit the fixed 1200x760 stage to whatever screen we are on.
   useEffect(() => {
@@ -74,7 +73,9 @@ export default function App() {
       winSoundPlayed.current = true
       sfx.win()
     }
-    const t = window.setTimeout(() => setShowWin(true), 1100)
+    // The final praise banner would sit under the celebration card, so clear it.
+    setFeedback(null)
+    const t = window.setTimeout(() => setShowWin(true), 900)
     return () => window.clearTimeout(t)
   }, [won])
 
@@ -84,18 +85,18 @@ export default function App() {
     feedbackTimer.current = window.setTimeout(() => setFeedback(null), 4200)
   }
 
-  function flash(x: number, y: number, kind: 'good' | 'bad') {
+  function flash(x: number, y: number, kind: 'good' | 'bad' | 'hint') {
     if (burstTimer.current) window.clearTimeout(burstTimer.current)
     setBurst({ x, y, kind, id: Date.now() })
     burstTimer.current = window.setTimeout(() => setBurst(null), 950)
   }
 
-  function nearestFreeIndex(slots: typeof WALL_SLOTS, filled: (string | null)[], x: number, y: number) {
+  function nearestFreeIndex(slots: { polygon: Poly }[], filled: (string | null)[], x: number, y: number) {
     let best = -1
     let bestDist = Number.POSITIVE_INFINITY
     slots.forEach((slot, i) => {
       if (filled[i]) return
-      const d = distanceSq(center(slot), { x, y })
+      const d = distanceSq(polyCenter(slot.polygon), { x, y })
       if (d < bestDist) {
         bestDist = d
         best = i
@@ -135,16 +136,21 @@ export default function App() {
       return
     }
 
-    // 3. Valid wall.
     if (item.role === 'wall') {
+      // A wall dropped on the open ceiling is the right object in the wrong
+      // place. Only the middle of the roof counts here, so a wall dropped on
+      // the tall side walls (they reach higher in screen space) still works.
+      const onRoofPlane = y < FAR.top && x > FAR.left && x < FAR.right
+      if (onRoofPlane) {
+        say('hint', item.label, SCENE_COPY.wallOnRoof)
+        sfx.hint()
+        flash(x, y, 'hint')
+        return
+      }
+
       const index = nearestFreeIndex(WALL_SLOTS, walls, x, y)
       if (index === -1) {
         say('hint', 'Walls are full', SCENE_COPY.allFull)
-        sfx.hint()
-        return
-      }
-      if (inRect(ROOF_BAND, x, y) && !inRect(SUKKAH_AREA, x, y)) {
-        say('hint', 'Not on the roof', SCENE_COPY.wallOnRoof)
         sfx.hint()
         return
       }
@@ -155,26 +161,30 @@ export default function App() {
       return
     }
 
-    // 4. Valid schach.
-    const index = nearestFreeIndex(ROOF_SLOTS, roof, x, y)
+    // Schach has to go up on the roof. Dropping it down on the walls gets the
+    // amber hint, not a green check.
+    if (!inRect(ROOF_BAND, x, y)) {
+      say('hint', item.label, SCENE_COPY.schachOnWalls)
+      sfx.hint()
+      flash(x, y, 'hint')
+      return
+    }
+
+    const index = nearestFreeIndex(ROOF_SECTIONS, roof, x, y)
     if (index === -1) {
       say('hint', 'Roof is full', SCENE_COPY.allFull)
       sfx.hint()
       return
     }
     setRoof((prev) => prev.map((v, i) => (i === index ? item.id : v)))
-    if (!inRect(ROOF_BAND, x, y)) {
-      say('hint', item.label, SCENE_COPY.schachOnWalls)
-    } else {
-      say('good', item.label, item.praise)
-    }
+    say('good', item.label, item.praise)
     sfx.correct()
     flash(x, y, 'good')
   }
 
   function reset() {
     setWalls(WALL_SLOTS.map(() => null))
-    setRoof(ROOF_SLOTS.map(() => null))
+    setRoof(ROOF_SECTIONS.map(() => null))
     setFeedback(null)
     setBurst(null)
     setShowWin(false)
@@ -197,6 +207,7 @@ export default function App() {
             item={item}
             x={SCATTER[i].x}
             y={SCATTER[i].y}
+            rotate={SCATTER[i].rot}
             scale={scale}
             placed={placedIds.has(item.id)}
             onPickup={sfx.pick}
@@ -205,7 +216,7 @@ export default function App() {
         ))}
 
         {/* ---------- HUD ---------- */}
-        <div className="pointer-events-none absolute left-4 top-3 z-30 flex flex-col gap-1.5">
+        <div className="pointer-events-none absolute left-5 top-4 z-30 flex flex-col gap-1.5">
           <div
             className="text-[26px] font-extrabold leading-none text-white"
             style={{ textShadow: '0 2px 0 rgba(0,0,0,.35), 0 0 18px rgba(0,0,0,.25)' }}
@@ -214,7 +225,7 @@ export default function App() {
           </div>
           <div className="flex gap-2">
             <Pill done={wallCount === WALL_SLOTS.length} label={`Walls ${wallCount}/${WALL_SLOTS.length}`} />
-            <Pill done={roofCount === ROOF_SLOTS.length} label={`Schach ${roofCount}/${ROOF_SLOTS.length}`} />
+            <Pill done={roofCount === ROOF_SECTIONS.length} label={`Schach ${roofCount}/${ROOF_SECTIONS.length}`} />
           </div>
           {wallCount + roofCount === 0 && (
             <div className="w-fit rounded-full bg-black/40 px-3 py-1 text-[15px] font-bold text-white">
@@ -223,7 +234,7 @@ export default function App() {
           )}
         </div>
 
-        <div className="absolute right-3 top-3 z-30 flex gap-2">
+        <div className="absolute right-4 top-4 z-30 flex gap-2">
           <button
             onClick={() => {
               const next = !isMuted
@@ -255,9 +266,13 @@ export default function App() {
               <div className="grid h-20 w-20 place-items-center rounded-full bg-emerald-500 text-5xl font-black text-white shadow-[0_10px_30px_rgba(16,185,129,.6)] ring-4 ring-emerald-200">
                 ✓
               </div>
-            ) : (
+            ) : burst.kind === 'bad' ? (
               <div className="grid h-20 w-20 place-items-center rounded-full bg-rose-500 text-5xl font-black text-white shadow-[0_10px_30px_rgba(244,63,94,.6)] ring-4 ring-rose-200">
                 ✕
+              </div>
+            ) : (
+              <div className="grid h-20 w-20 place-items-center rounded-full bg-amber-400 text-5xl font-black text-white shadow-[0_10px_30px_rgba(245,158,11,.6)] ring-4 ring-amber-200">
+                ☝️
               </div>
             )}
           </div>
@@ -266,7 +281,9 @@ export default function App() {
         {feedback && (
           <div
             key={`fb-${feedback.id}`}
-            className="pointer-events-none absolute left-1/2 top-3 z-30 w-[560px]"
+            role="status"
+            aria-live="polite"
+            className="pointer-events-none absolute left-1/2 top-4 z-30 w-[580px]"
             style={{ transform: 'translateX(-50%)' }}
           >
             <div
@@ -293,19 +310,24 @@ export default function App() {
           </div>
         )}
 
-        {/* ---------- celebration ---------- */}
+        {/* ---------- celebration ----------
+            A compact card instead of a full-screen dialog: the finished sukkah
+            (and the stars through the schach) is the reward, so nothing should
+            cover it. */}
         {showWin && (
-          <div className="absolute inset-0 z-40 grid place-items-center" style={{ background: 'rgba(4,12,28,.55)' }}>
+          <div className="absolute left-1/2 top-3 z-40 w-[620px] -translate-x-1/2">
             <div
-              className="w-[520px] rounded-3xl bg-white px-10 py-8 text-center shadow-2xl"
+              className="flex items-center gap-4 rounded-2xl bg-white/95 px-5 py-3 shadow-2xl ring-1 ring-black/5"
               style={{ animation: 'banner-in 320ms ease-out' }}
             >
-              <div className="text-6xl">🎉</div>
-              <h2 className="mt-2 text-3xl font-extrabold text-slate-800">{SCENE_COPY.winTitle}</h2>
-              <p className="mt-2 text-lg font-semibold text-slate-500">{SCENE_COPY.winText}</p>
+              <div className="text-4xl leading-none">🎉</div>
+              <div className="min-w-0 flex-1">
+                <h2 className="text-[21px] font-extrabold leading-tight text-slate-800">{SCENE_COPY.winTitle}</h2>
+                <p className="text-[14px] font-semibold leading-snug text-slate-500">{SCENE_COPY.winText}</p>
+              </div>
               <button
                 onClick={reset}
-                className="mt-6 rounded-full bg-emerald-500 px-8 py-3 text-xl font-extrabold text-white shadow-lg transition hover:bg-emerald-600 active:scale-95"
+                className="shrink-0 rounded-full bg-emerald-500 px-5 py-2.5 text-[15px] font-extrabold text-white shadow-lg transition hover:bg-emerald-600 active:scale-95"
               >
                 Build it again
               </button>

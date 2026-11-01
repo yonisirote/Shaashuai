@@ -72,3 +72,13 @@ body {
     transform: scale(1.15);
   }
 }
+
+.star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+.slot-empty {
+  animation: slot-pulse 2.4s ease-in-out infinite;
+}

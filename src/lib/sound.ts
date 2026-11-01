@@ -15,7 +15,13 @@ function audio(): AudioContext | null {
   if (!ctx) {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!Ctor) return null
-    ctx = new Ctor()
+    try {
+      ctx = new Ctor()
+    } catch {
+      // Audio can be unavailable (autoplay policy, too many contexts). Sound is
+      // a nice-to-have: never let it break the game.
+      return null
+    }
   }
   if (ctx.state === 'suspended') void ctx.resume()
   return ctx
@@ -33,22 +39,26 @@ interface ToneOptions {
 function tone({ freq, at, dur, type = 'sine', vol = 0.15, slideTo }: ToneOptions) {
   const c = audio()
   if (!c) return
-  const t0 = c.currentTime + at
-  const osc = c.createOscillator()
-  const gain = c.createGain()
+  try {
+    const t0 = c.currentTime + at
+    const osc = c.createOscillator()
+    const gain = c.createGain()
 
-  osc.type = type
-  osc.frequency.setValueAtTime(freq, t0)
-  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur)
+    osc.type = type
+    osc.frequency.setValueAtTime(freq, t0)
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur)
 
-  // Quick attack, exponential tail: reads as "chime" rather than "beep".
-  gain.gain.setValueAtTime(0.0001, t0)
-  gain.gain.linearRampToValueAtTime(vol, t0 + 0.012)
-  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur)
+    // Quick attack, exponential tail: reads as "chime" rather than "beep".
+    gain.gain.setValueAtTime(0.0001, t0)
+    gain.gain.linearRampToValueAtTime(vol, t0 + 0.012)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur)
 
-  osc.connect(gain).connect(c.destination)
-  osc.start(t0)
-  osc.stop(t0 + dur + 0.05)
+    osc.connect(gain).connect(c.destination)
+    osc.start(t0)
+    osc.stop(t0 + dur + 0.05)
+  } catch {
+    // Never let a sound glitch interrupt gameplay.
+  }
 }
 
 export const sfx = {

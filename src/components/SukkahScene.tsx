@@ -1,14 +1,17 @@
+import { SurfaceDefs } from '../art/patterns'
 import { ITEM_BY_ID } from '../game/items'
 import {
   BALCONY,
   BALCONY_SHADOW,
+  FAR,
+  FLOOR,
   GROUND_Y,
   HOUSE,
-  ROOF_SLOTS,
+  NEAR,
+  ROOF_SECTIONS,
   STAGE,
-  SUKKAH,
   WALL_SLOTS,
-  type Slot,
+  toPoints,
 } from '../game/layout'
 
 interface Props {
@@ -17,337 +20,331 @@ interface Props {
   won: boolean
 }
 
-/** Material colours so a filled panel reads as wood / stone / canvas at a glance. */
-const WALL_TINT: Record<string, string> = {
-  'wood-panels': 'linear-gradient(#d9a25e, #b87a3c)',
-  stone: 'linear-gradient(#c9d0d8, #a5adb8)',
-  canvas: 'linear-gradient(#f0dfba, #dcc79b)',
+/** Which pattern to paint a wall with once it holds a material. */
+const WALL_PATTERN: Record<string, string> = {
+  'wood-panels': 'url(#wall-wood-panels)',
+  stone: 'url(#wall-stone)',
+  canvas: 'url(#wall-canvas)',
 }
 
-const STARS = [
-  { x: 120, y: 90 },
-  { x: 300, y: 55 },
-  { x: 520, y: 110 },
-  { x: 700, y: 60 },
-  { x: 980, y: 70 },
-  { x: 1120, y: 130 },
-  { x: 400, y: 190 },
-  { x: 250, y: 150 },
-  { x: 640, y: 230 },
-  { x: 60, y: 230 },
+const ROOF_PATTERN: Record<string, string> = {
+  palm: 'url(#roof-palm)',
+  bamboo: 'url(#roof-bamboo)',
+  pine: 'url(#roof-pine)',
+  mat: 'url(#roof-mat)',
+}
+
+const SKY_STARS = [
+  [80, 60],
+  [200, 34],
+  [330, 88],
+  [470, 42],
+  [610, 100],
+  [730, 30],
+  [860, 76],
+  [1000, 40],
+  [1130, 96],
+  [150, 170],
+  [430, 180],
+  [680, 150],
 ]
 
-const STARS_THROUGH_SCHACH = [
-  { x: 270, y: 305 },
-  { x: 360, y: 320 },
-  { x: 470, y: 300 },
-  { x: 560, y: 315 },
+const ROOF_STARS = [
+  [300, 258],
+  [370, 290],
+  [440, 250],
+  [500, 300],
+  [560, 270],
+  [620, 300],
+  [660, 250],
+  [720, 290],
 ]
-
-function SlotFrame({ slot, filled }: { slot: Slot; filled: boolean }) {
-  if (filled) return null
-  return (
-    <div
-      className="absolute rounded-md"
-      style={{
-        left: slot.x + 2,
-        top: slot.y + 2,
-        width: slot.w - 4,
-        height: slot.h - 4,
-        border: '4px dashed rgba(70,105,140,.5)',
-        background: 'rgba(255,255,255,.42)',
-        boxShadow: 'inset 0 0 14px rgba(255,255,255,.6)',
-        animation: 'slot-pulse 2.4s ease-in-out infinite',
-      }}
-    />
-  )
-}
-
-function Badge({ slot }: { slot: Slot }) {
-  return (
-    <div
-      className="absolute grid place-items-center rounded-full bg-emerald-500 text-white shadow"
-      style={{ left: slot.x + slot.w - 13, top: slot.y + 4, width: 18, height: 18, fontSize: 11, fontWeight: 800 }}
-    >
-      ✓
-    </div>
-  )
-}
 
 export function SukkahScene({ walls, roof, won }: Props) {
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ width: STAGE.w, height: STAGE.h }}>
-      {/* ---------- sky + sun + clouds ---------- */}
-      <div
-        className="absolute inset-0"
-        style={{ background: 'linear-gradient(#8fd4f2 0%, #bfe8fb 45%, #e8f7ff 78%)' }}
-      />
-      <div
-        className="absolute rounded-full"
-        style={{
-          left: 70,
-          top: 118,
-          width: 96,
-          height: 96,
-          background: 'radial-gradient(circle at 40% 40%, #fff6b0, #ffd75e 62%, rgba(255,215,94,0) 72%)',
-        }}
-      />
-      {[
-        { x: 320, y: 60, w: 150 },
-        { x: 590, y: 34, w: 110 },
-      ].map((c) => (
-        <div key={c.x} className="absolute" style={{ left: c.x, top: c.y }}>
-          <div className="absolute rounded-full bg-white/85" style={{ width: c.w, height: 42 }} />
-          <div className="absolute rounded-full bg-white/85" style={{ left: 26, top: -18, width: c.w * 0.6, height: 46 }} />
-        </div>
+    <svg
+      viewBox={`0 0 ${STAGE.w} ${STAGE.h}`}
+      width={STAGE.w}
+      height={STAGE.h}
+      className="absolute inset-0"
+    >
+      <SurfaceDefs />
+
+      {/* ---------------- sky ---------------- */}
+      <rect width={STAGE.w} height={STAGE.h} fill="url(#sky)" />
+      <circle cx="120" cy="112" r="60" fill="url(#sunGlow)" />
+      <g fill="rgba(255,255,255,.85)">
+        <ellipse cx="330" cy="96" rx="60" ry="21" />
+        <ellipse cx="366" cy="80" rx="36" ry="23" />
+        <ellipse cx="640" cy="64" rx="50" ry="18" />
+        <ellipse cx="668" cy="52" rx="28" ry="19" />
+      </g>
+
+      {/* ---------------- ground ---------------- */}
+      <rect y={GROUND_Y} width={STAGE.w} height={STAGE.h - GROUND_Y} fill="url(#grass)" />
+      <rect y={GROUND_Y} width={STAGE.w} height="8" fill="rgba(255,255,255,.22)" />
+      <g stroke="#3f8232" strokeWidth="3" strokeLinecap="round" opacity=".4">
+        <path d="M60,600 l4,-12 M68,600 l0,-14 M76,600 l-4,-12" />
+        <path d="M1050,700 l4,-12 M1058,700 l0,-14 M1066,700 l-4,-12" />
+        <path d="M870,740 l4,-12 M878,740 l0,-14 M886,740 l-4,-12" />
+      </g>
+
+      {/* ---------------- back of the yard ----------------
+          Empty walls show this, not raw sky. Seeing the hedge through the
+          frame is what makes it read as an open-walled sukkah instead of a
+          glass box; once the walls go up it disappears. */}
+      <g>
+        {/* low hedge along the back fence */}
+        <g>
+          {Array.from({ length: 15 }, (_, i) => (
+            <circle key={`h${i}`} cx={26 + i * 62} cy={505 + (i % 3) * 4} r={38 + (i % 2) * 5} fill="#4f8f49" />
+          ))}
+          <rect x="0" y="520" width="906" height={GROUND_Y - 520} fill="#478743" />
+          {Array.from({ length: 15 }, (_, i) => (
+            <circle key={`g${i}`} cx={14 + i * 62} cy={498 + (i % 3) * 4} r={19 + (i % 2) * 4} fill="#61a758" opacity=".75" />
+          ))}
+        </g>
+
+        {/* two trees behind the side walls — they show through the empty frame
+            and vanish as soon as the walls are up */}
+        <g>
+          <rect x="292" y="440" width="15" height="120" rx="5" fill="#8a6039" />
+          <path d="M299,466 L272,438 M299,466 L326,440" stroke="#8a6039" strokeWidth="8" strokeLinecap="round" />
+          <circle cx="299" cy="390" r="52" fill="#4c8f47" />
+          <circle cx="266" cy="410" r="34" fill="#559b4d" />
+          <circle cx="334" cy="408" r="32" fill="#559b4d" />
+          <circle cx="299" cy="362" r="31" fill="#65ab59" />
+
+          <rect x="684" y="462" width="13" height="98" rx="4" fill="#8a6039" />
+          <circle cx="690" cy="424" r="42" fill="#4c8f47" />
+          <circle cx="662" cy="440" r="28" fill="#559b4d" />
+          <circle cx="718" cy="438" r="26" fill="#559b4d" />
+          <circle cx="690" cy="400" r="25" fill="#65ab59" />
+        </g>
+      </g>
+
+      {/* ---------------- house ---------------- */}
+      <polygon points="970,190 1114,96 1240,190" fill="#c96b4e" />
+      <rect x={HOUSE.x} y={HOUSE.y} width={HOUSE.w} height={HOUSE.h} fill="url(#houseWall)" />
+      <rect x={HOUSE.x} y={HOUSE.y} width="7" height={HOUSE.h} fill="rgba(0,0,0,.08)" />
+      <g>
+        <rect x={HOUSE.x + 30} y={HOUSE.y + 78} width="92" height="80" rx="4" fill="#bfe8f8" stroke="#c9ae86" strokeWidth="7" />
+        {/* a warm light in the house once evening falls */}
+        <rect
+          x={HOUSE.x + 33}
+          y={HOUSE.y + 81}
+          width="86"
+          height="74"
+          rx="2"
+          fill="#ffd27a"
+          style={{ opacity: won ? 0.85 : 0, transition: 'opacity 1s ease' }}
+        />
+        <path
+          d={`M${HOUSE.x + 76},${HOUSE.y + 78} V${HOUSE.y + 158} M${HOUSE.x + 30},${HOUSE.y + 118} H${HOUSE.x + 122}`}
+          stroke="#c9ae86"
+          strokeWidth="5"
+        />
+      </g>
+      <rect x={HOUSE.x + 100} y={HOUSE.y + 232} width="76" height={HOUSE.h - 232} rx="4" fill="#a9713c" />
+      <circle cx={HOUSE.x + 162} cy={HOUSE.y + 300} r="4" fill="#f6d97a" />
+
+      {/* ---------------- balcony ---------------- */}
+      <rect x={BALCONY.x} y={BALCONY.y} width={BALCONY.w} height={BALCONY.h} rx="3" fill="#e9d8ba" stroke="#bfa87f" strokeWidth="3" />
+      {Array.from({ length: Math.max(2, Math.floor((BALCONY.w - 16) / 23)) }, (_, i) => (
+        <rect key={i} x={BALCONY.x + 12 + i * 23} y={BALCONY.y - 34} width="4" height="34" fill="#c9b189" />
       ))}
+      <rect x={BALCONY.x + 4} y={BALCONY.y - 42} width={BALCONY.w - 8} height="9" rx="4" fill="#b89f76" />
 
-      {/* ---------- grass ---------- */}
-      <div
-        className="absolute"
-        style={{
-          left: 0,
-          top: GROUND_Y,
-          width: STAGE.w,
-          height: STAGE.h - GROUND_Y,
-          background: 'linear-gradient(#6fbf57, #4f9c3f)',
-        }}
-      />
-      <div
-        className="absolute"
-        style={{
-          left: 0,
-          top: GROUND_Y,
-          width: STAGE.w,
-          height: 10,
-          background: 'linear-gradient(rgba(255,255,255,.28), rgba(255,255,255,0))',
-        }}
-      />
-
-      {/* ---------- house ---------- */}
-      <div
-        className="absolute"
-        style={{
-          left: HOUSE.x,
-          top: HOUSE.y,
-          width: HOUSE.w,
-          height: HOUSE.h,
-          background: 'linear-gradient(#f6e8cd, #e9d5b1)',
-          boxShadow: 'inset 6px 0 14px rgba(0,0,0,.08)',
-        }}
-      />
-      <div
-        className="absolute"
-        style={{
-          left: HOUSE.x - 24,
-          top: HOUSE.y - 62,
-          width: HOUSE.w + 48,
-          height: 64,
-          background: 'linear-gradient(#d97a5a, #b75f43)',
-          clipPath: 'polygon(0% 100%, 50% 0%, 100% 100%)',
-        }}
-      />
-      {/* window */}
-      <div
-        className="absolute rounded-md border-4 border-[#c9ae86]"
-        style={{
-          left: HOUSE.x + 46,
-          top: HOUSE.y + 66,
-          width: 96,
-          height: 84,
-          background: 'linear-gradient(160deg, #bfe8f8, #8fc9e4)',
-        }}
-      >
-        <div className="absolute left-1/2 top-0 h-full w-1 -translate-x-1/2 bg-[#c9ae86]" />
-        <div className="absolute top-1/2 left-0 h-1 w-full -translate-y-1/2 bg-[#c9ae86]" />
-      </div>
-      {/* door */}
-      <div
-        className="absolute rounded-t-lg"
-        style={{
-          left: HOUSE.x + 200,
-          top: HOUSE.y + 210,
-          width: 76,
-          height: HOUSE.h - 210,
-          background: 'linear-gradient(#a9713c, #8a5a2e)',
-        }}
-      >
-        <div className="absolute right-3 top-1/2 h-2 w-2 rounded-full bg-yellow-200" />
-      </div>
-
-      {/* ---------- balcony ---------- */}
-      <div
-        className="absolute"
-        style={{
-          left: BALCONY.x,
-          top: BALCONY.y,
-          width: BALCONY.w,
-          height: BALCONY.h,
-          background: 'linear-gradient(#efe0c4, #d6c19c)',
-          borderTop: '3px solid #bfa87f',
-          borderRadius: 3,
-        }}
-      />
-      {Array.from({ length: 9 }, (_, i) => (
-        <div
-          key={i}
-          className="absolute bg-[#c9b189]"
-          style={{ left: BALCONY.x + 12 + i * 26, top: BALCONY.y - 38, width: 5, height: 38 }}
+      {/* the shaded strip under the balcony. Only a ground shadow and faint
+          projection lines: a filled column over open sky read as a glass pane. */}
+      {[BALCONY_SHADOW.x + 4, BALCONY_SHADOW.x + BALCONY_SHADOW.w - 4].map((x) => (
+        <line
+          key={x}
+          x1={x}
+          y1={BALCONY_SHADOW.y}
+          x2={x}
+          y2={GROUND_Y}
+          stroke="#2c4a35"
+          strokeWidth="2"
+          strokeDasharray="5 9"
+          opacity=".35"
         />
       ))}
-      <div
-        className="absolute rounded-sm bg-[#b89f76]"
-        style={{ left: BALCONY.x + 6, top: BALCONY.y - 44, width: BALCONY.w - 12, height: 8 }}
+      <ellipse
+        cx={BALCONY_SHADOW.x + BALCONY_SHADOW.w / 2}
+        cy={GROUND_Y + 2}
+        rx={BALCONY_SHADOW.w * 0.44}
+        ry="14"
+        fill="#123018"
+        opacity="0.2"
+      />
+      <rect
+        x={BALCONY.x + 4}
+        y={BALCONY.y + BALCONY.h}
+        width={BALCONY.w - 8}
+        height="6"
+        rx="3"
+        fill="rgba(0,0,0,.16)"
       />
 
-      {/* the shadow under the balcony — this is the no-schach zone */}
-      <div
-        className="absolute"
-        style={{
-          left: BALCONY_SHADOW.x,
-          top: BALCONY_SHADOW.y,
-          width: BALCONY_SHADOW.w,
-          height: BALCONY_SHADOW.h,
-          background:
-            'linear-gradient(rgba(18,32,58,.30) 0%, rgba(18,32,58,.14) 55%, rgba(18,32,58,.04) 100%)',
-          clipPath: 'polygon(0 0, 100% 0, 92% 100%, 8% 100%)',
-        }}
-      >
-        <div className="absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/55 px-2 py-0.5 text-[10px] font-bold tracking-wide text-slate-700">
+      {/* a couple of brackets under the slab — enough structure to read as a
+          real balcony without turning the shaded spot into a carport */}
+      {[BALCONY.x + 70, BALCONY.x + BALCONY.w - 70].map((x) => (
+        <path
+          key={x}
+          d={`M${x},${BALCONY.y + BALCONY.h + 2} L${x},${BALCONY.y + BALCONY.h + 30} L${x - 40},${BALCONY.y + BALCONY.h + 2} Z`}
+          fill="#e3cfa9"
+          stroke="#bfa87f"
+          strokeWidth="2"
+        />
+      ))}
+
+      {/* wooden sign hanging under the balcony */}
+      <g>
+        {[-60, 60].map((dx) => (
+          <line
+            key={dx}
+            x1={BALCONY_SHADOW.x + BALCONY_SHADOW.w / 2 + dx}
+            y1={BALCONY_SHADOW.y}
+            x2={BALCONY_SHADOW.x + BALCONY_SHADOW.w / 2 + dx}
+            y2={BALCONY_SHADOW.y + 12}
+            stroke="#a98f66"
+            strokeWidth="2.5"
+          />
+        ))}
+        <rect
+          x={BALCONY_SHADOW.x + BALCONY_SHADOW.w / 2 - 78}
+          y={BALCONY_SHADOW.y + 12}
+          width="156"
+          height="22"
+          rx="4"
+          fill="#f0dfc0"
+          stroke="#bfa87f"
+          strokeWidth="2"
+        />
+        <text
+          x={BALCONY_SHADOW.x + BALCONY_SHADOW.w / 2}
+          y={BALCONY_SHADOW.y + 27}
+          textAnchor="middle"
+          fontSize="11"
+          fontWeight="700"
+          fill="#6b5334"
+        >
           under the balcony
-        </div>
-      </div>
+        </text>
+      </g>
 
-      {/* ---------- sukkah ---------- */}
-      {/* rug inside */}
-      <div
-        className="absolute rounded-sm"
-        style={{
-          left: SUKKAH.left + 16,
-          top: GROUND_Y - 26,
-          width: SUKKAH.right - SUKKAH.left - 32,
-          height: 26,
-          background: 'linear-gradient(#e2d0a8, #cdb98d)',
-        }}
-      />
+      {/* ---------------- sukkah ---------------- */}
+      {/* ground shadow sits on top of the backdrop so the sukkah is planted
+          in the yard, not floating in front of it */}
+      <ellipse cx={(NEAR.left + NEAR.right) / 2} cy={GROUND_Y + 2} rx="282" ry="20" fill="url(#contactShadow)" />
+      <polygon points={toPoints(FLOOR)} fill="url(#floorShade)" />
 
-      {/* schach slots */}
-      {ROOF_SLOTS.map((slot, i) => {
+      {/* back wall first, then the side walls that meet it */}
+      {[
+        { slot: WALL_SLOTS[1], index: 1 },
+        { slot: WALL_SLOTS[0], index: 0 },
+        { slot: WALL_SLOTS[2], index: 2 },
+      ].map(({ slot, index }) => {
+        const id = walls[index]
+        const item = id ? ITEM_BY_ID[id] : null
+        return (
+          <g key={slot.id}>
+            {item ? (
+              <>
+                <polygon points={toPoints(slot.polygon)} fill={WALL_PATTERN[item.id] ?? '#cfcfcf'} />
+                <polygon points={toPoints(slot.polygon)} fill="url(#wallShade)" />
+                <polygon points={toPoints(slot.polygon)} fill="none" stroke="#3a2a1d" strokeWidth="2.5" />
+              </>
+            ) : (
+              <polygon
+                className="slot-empty"
+                points={toPoints(slot.polygon)}
+                fill="none"
+                stroke="rgba(123,90,56,.72)"
+                strokeWidth="4"
+                strokeDasharray="14 10"
+                strokeLinecap="round"
+              />
+            )}
+          </g>
+        )
+      })}
+
+      {/* ceiling: schach sections. Empty ones show open sky, which is the point. */}
+      {ROOF_SECTIONS.map((section, i) => {
         const id = roof[i]
         const item = id ? ITEM_BY_ID[id] : null
         return (
-          <div key={slot.id}>
-            <SlotFrame slot={slot} filled={!!item} />
-            {item && (
-              <div
-                className="absolute grid place-items-center overflow-hidden rounded-[3px]"
-                style={{
-                  left: slot.x,
-                  top: slot.y,
-                  width: slot.w,
-                  height: slot.h,
-                  background: 'linear-gradient(#8fb45f, #6f9647)',
-                  boxShadow: 'inset 0 -4px 8px rgba(0,0,0,.18)',
-                  fontSize: 22,
-                }}
-              >
-                <span style={{ opacity: 0.95 }}>{item.emoji}</span>
-              </div>
+          <g key={section.id}>
+            {item ? (
+              <>
+                <polygon points={toPoints(section.polygon)} fill={ROOF_PATTERN[item.id] ?? '#6f9647'} />
+                <polygon points={toPoints(section.polygon)} fill="#0b1734" opacity=".18" />
+                <polygon points={toPoints(section.polygon)} fill="none" stroke="#3a2a1d" strokeWidth="2" opacity=".5" />
+              </>
+            ) : (
+              <polygon
+                className="slot-empty"
+                points={toPoints(section.polygon)}
+                fill="none"
+                stroke="rgba(123,90,56,.6)"
+                strokeWidth="3.5"
+                strokeDasharray="12 9"
+                strokeLinecap="round"
+              />
             )}
-            {item && <Badge slot={slot} />}
-          </div>
+          </g>
         )
       })}
 
-      {/* roof beams */}
-      <div
-        className="absolute rounded-sm"
-        style={{ left: SUKKAH.left - 6, top: SUKKAH.roofTop - 10, width: SUKKAH.right - SUKKAH.left + 12, height: 10, background: '#b57a41' }}
-      />
-      <div
-        className="absolute rounded-sm"
-        style={{ left: SUKKAH.left - 6, top: SUKKAH.roofTop + 44, width: SUKKAH.right - SUKKAH.left + 12, height: 9, background: '#a56b36' }}
-      />
+      {/* where the back wall meets the ceiling / floor */}
+      <path d={`M${FAR.left},${FAR.top} H${FAR.right}`} stroke="rgba(0,0,0,.16)" strokeWidth="8" opacity=".5" />
+      <polygon points={toPoints(FLOOR)} fill="none" stroke="rgba(58,42,29,.3)" strokeWidth="2" />
 
-      {/* wall slots */}
-      {WALL_SLOTS.map((slot, i) => {
-        const id = walls[i]
-        const item = id ? ITEM_BY_ID[id] : null
-        return (
-          <div key={slot.id}>
-            <SlotFrame slot={slot} filled={!!item} />
-            {item && (
-              <div
-                className="absolute overflow-hidden"
-                style={{
-                  left: slot.x,
-                  top: slot.y,
-                  width: slot.w,
-                  height: slot.h,
-                  background: WALL_TINT[item.id] ?? 'linear-gradient(#e6e6e6, #c9c9c9)',
-                  boxShadow: 'inset 0 0 0 1px rgba(0,0,0,.12), inset 0 -10px 18px rgba(0,0,0,.14)',
-                }}
-              >
-                <div className="absolute inset-0 grid place-items-center" style={{ fontSize: 30, opacity: 0.75 }}>
-                  {item.emoji}
-                </div>
-              </div>
-            )}
-            {item && <Badge slot={slot} />}
-          </div>
-        )
-      })}
-
-      {/* corner posts (drawn last so the frame reads as one structure) */}
-      {[SUKKAH.left, 360, 480, SUKKAH.right].map((x) => (
-        <div
-          key={x}
-          className="absolute rounded-sm"
-          style={{
-            left: x - 5,
-            top: SUKKAH.roofTop - 10,
-            width: 10,
-            height: GROUND_Y - SUKKAH.roofTop + 10,
-            background: 'linear-gradient(90deg, #c08a4c, #9c6a35)',
-          }}
+      {/* ---------------- night ---------------- */}
+      <rect
+        width={STAGE.w}
+        height={STAGE.h}
+        fill="#0b1734"
+        style={{ opacity: won ? 0.44 : 0, transition: 'opacity 1s ease' }}
+      />
+      {/* the sun turns into a moon as the sukkah is finished */}
+      <g style={{ opacity: won ? 1 : 0, transition: 'opacity 1s ease' }}>
+        <circle cx="120" cy="112" r="34" fill="#fdf6d8" />
+        <circle cx="107" cy="103" r="7" fill="#e6dcb2" opacity=".75" />
+        <circle cx="133" cy="124" r="5" fill="#e6dcb2" opacity=".75" />
+      </g>
+      {SKY_STARS.map(([x, y], i) => (
+        <circle
+          key={`s${i}`}
+          className={won ? 'star' : undefined}
+          cx={x}
+          cy={y}
+          r={i % 3 === 0 ? 3 : 2}
+          fill="#fffbe8"
+          style={{ opacity: won ? 1 : 0, transition: 'opacity 1s ease', animationDelay: `${(i % 5) * 0.4}s` }}
         />
       ))}
-
-      {/* ---------- night, when the sukkah is finished ---------- */}
-      <div
-        className="pointer-events-none absolute inset-0 transition-opacity duration-1000"
-        style={{ opacity: won ? 1 : 0, background: 'linear-gradient(rgba(10,22,52,.62), rgba(16,32,68,.42))' }}
-      />
-      {STARS.map((s, i) => (
-        <div
-          key={i}
-          className="pointer-events-none absolute text-white transition-opacity duration-1000"
-          style={{ left: s.x, top: s.y, fontSize: 16, opacity: won ? 0.95 : 0, animation: won ? `twinkle ${2 + (i % 3) * 0.6}s ease-in-out infinite` : undefined }}
-        >
-          ✦
-        </div>
-      ))}
-      {STARS_THROUGH_SCHACH.map((s, i) => (
-        <div
+      {ROOF_STARS.map(([x, y], i) => (
+        <circle
           key={`r${i}`}
-          className="pointer-events-none absolute text-yellow-100 transition-opacity duration-1000"
-          style={{ left: s.x, top: s.y, fontSize: 13, opacity: won ? 0.95 : 0, animation: won ? 'twinkle 2.2s ease-in-out infinite' : undefined }}
-        >
-          ✦
-        </div>
+          className={won ? 'star' : undefined}
+          cx={x}
+          cy={y}
+          r="3"
+          fill="#fff3c4"
+          style={{ opacity: won ? 0.95 : 0, transition: 'opacity 1s ease', animationDelay: `${0.7 + i * 0.3}s` }}
+        />
       ))}
-      {/* warm glow escaping from inside the sukkah */}
-      <div
-        className="pointer-events-none absolute transition-opacity duration-1000"
-        style={{
-          left: SUKKAH.left - 70,
-          top: SUKKAH.roofTop - 40,
-          width: SUKKAH.right - SUKKAH.left + 140,
-          height: 140,
-          opacity: won ? 0.75 : 0,
-          background: 'radial-gradient(ellipse at center, rgba(255,214,120,.85), rgba(255,214,120,0) 70%)',
-        }}
+      <ellipse
+        cx={(NEAR.left + NEAR.right) / 2}
+        cy={450}
+        rx="230"
+        ry="140"
+        fill="url(#warmGlow)"
+        style={{ opacity: won ? 0.55 : 0, transition: 'opacity 1s ease' }}
       />
-    </div>
+    </svg>
   )
 }

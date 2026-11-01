@@ -21,9 +21,11 @@ npm run dev        # http://localhost:5173
 
 | File | What it does |
 | --- | --- |
-| `src/game/items.ts` | Every yard object: label, emoji, role, kosher or not, and the copy for both answers. **This is the content.** |
-| `src/game/layout.ts` | Scene geometry in a fixed 1200×760 coordinate space: slots, house, balcony, where objects start. |
-| `src/components/SukkahScene.tsx` | The drawing: sky, grass, house, balcony, sukkah frame, filled slots, night mode. |
+| `src/game/items.ts` | Every yard object: label, role, kosher or not, and the copy for both answers. **This is the content.** |
+| `src/game/layout.ts` | Scene geometry in a fixed 1200×760 coordinate space: wall and roof slots, house, balcony, where objects start. |
+| `src/components/SukkahScene.tsx` | The drawing: sky, hedge, house, balcony, sukkah frame, filled walls and schach, night mode. |
+| `src/art/ItemArt.tsx` | The twelve hand-drawn SVG objects (one switch, 112×84). |
+| `src/art/patterns.tsx` | SVG patterns for placed materials (wood, stone, canvas, palm, bamboo, pine, mat) and scenery gradients. |
 | `src/components/YardItem.tsx` | One draggable object (pointer events, works on mouse, pen and touch). |
 | `src/App.tsx` | Game state, hit-testing on drop, feedback banner, HUD, celebration. |
 | `src/lib/sound.ts` | Synthesised WebAudio sound effects — no audio files. |
@@ -42,12 +44,13 @@ and a desktop behave identically.
 
 ## Known gaps in this prototype
 
-- Emoji stand in for real vector art.
+- The object art is hand-drawn placeholder SVG, good enough to test the game with
+  kids but not final commissioned illustration. All twelve live in one file.
 - No tap-to-place fallback yet (drag only). Kids with fine-motor difficulty, and
   anyone on a trackpad, will want "tap the object, then tap the slot".
 - Walls are 3 slots and all must be filled. The real halachic minimum is two full
   walls plus part of a third (some hold three); the count lives in
-  `WALL_SLOTS` in `layout.ts` and is easy to change.
+  `WALL_SLOTS` in `layout.ts` and is easy to change. Schach is 4 sections.
 - The balcony is a fixed part of the scenery. A better version lets the kid
   choose *where* to build, and therefore notice the balcony themselves.
 - No persistence, no second game, no Hebrew, no RTL, no voice-over.
