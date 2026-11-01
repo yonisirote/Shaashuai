@@ -1,0 +1,64 @@
+# Shaashuai
+
+Jewish-themed games for kids (roughly 6–10). English only for now.
+
+**First game: Build a Sukkah** — a backyard scene with objects scattered around.
+Drag the right ones into the sukkah. Kosher objects snap in with a green check and
+a chime; the wrong ones bounce back with a red X and a one-sentence explanation of
+*why*. A high balcony hangs over part of the yard, and schach dropped in its shade
+is rejected — schach has to be under open sky.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+```
+
+`npm run build` → static files in `dist/`. `npm run typecheck` for TypeScript.
+
+## How it is put together
+
+| File | What it does |
+| --- | --- |
+| `src/game/items.ts` | Every yard object: label, emoji, role, kosher or not, and the copy for both answers. **This is the content.** |
+| `src/game/layout.ts` | Scene geometry in a fixed 1200×760 coordinate space: slots, house, balcony, where objects start. |
+| `src/components/SukkahScene.tsx` | The drawing: sky, grass, house, balcony, sukkah frame, filled slots, night mode. |
+| `src/components/YardItem.tsx` | One draggable object (pointer events, works on mouse, pen and touch). |
+| `src/App.tsx` | Game state, hit-testing on drop, feedback banner, HUD, celebration. |
+| `src/lib/sound.ts` | Synthesised WebAudio sound effects — no audio files. |
+
+The stage is always 1200×760 and is scaled as a whole to the viewport, so layout
+numbers and hit-testing math stay in one coordinate space. That is why a tablet
+and a desktop behave identically.
+
+## Design rules we are deliberately keeping
+
+- **No fail state.** No lives, no timer, no score to lose. Dropping something into
+  the grass does nothing at all.
+- **Three kinds of feedback.** Green ✓ = correct. Amber ☝️ = right object, wrong
+  place (a hint, not a rejection). Red ✗ = not kosher, always with the reason.
+- **The explanation is the product.** Every object carries its own sentence.
+
+## Known gaps in this prototype
+
+- Emoji stand in for real vector art.
+- No tap-to-place fallback yet (drag only). Kids with fine-motor difficulty, and
+  anyone on a trackpad, will want "tap the object, then tap the slot".
+- Walls are 3 slots and all must be filled. The real halachic minimum is two full
+  walls plus part of a third (some hold three); the count lives in
+  `WALL_SLOTS` in `layout.ts` and is easy to change.
+- The balcony is a fixed part of the scenery. A better version lets the kid
+  choose *where* to build, and therefore notice the balcony themselves.
+- No persistence, no second game, no Hebrew, no RTL, no voice-over.
+
+## Halachic review still needed
+
+Every `why` / `praise` string in `src/game/items.ts` should be read by a rav before
+this goes anywhere public, in particular:
+
+- minimum wall count and how to phrase it for kids
+- see-through walls (deliberately left out of the current item list)
+- schach mats and the "hechsher" wording
+- boards wider than 4 tefachim as schach
+- whether a balcony may overhang part of the sukkah, and how to phrase it
