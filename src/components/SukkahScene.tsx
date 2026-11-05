@@ -24,14 +24,14 @@ interface Props {
 const WALL_PATTERN: Record<string, string> = {
   'wood-panels': 'url(#wall-wood-panels)',
   stone: 'url(#wall-stone)',
-  canvas: 'url(#wall-canvas)',
+  metal: 'url(#wall-metal)',
 }
 
 const ROOF_PATTERN: Record<string, string> = {
   palm: 'url(#roof-palm)',
   bamboo: 'url(#roof-bamboo)',
   pine: 'url(#roof-pine)',
-  mat: 'url(#roof-mat)',
+  log: 'url(#roof-log)',
 }
 
 const SKY_STARS = [

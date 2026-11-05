@@ -144,23 +144,23 @@ export const BALCONY_SHADOW = {
 
 // ---------------------------------------------------------------- yard objects
 
-export const ITEM_SIZE = { w: 112, h: 84 }
+/** Big enough to read at a glance: ten objects instead of twelve, each drawn
+ *  ~15% larger, and spread across two rows of five. */
+export const ITEM_SIZE = { w: 148, h: 96 }
 
 /** Where each object starts out, in the same order as ITEMS. Slight rotations
  *  keep the yard looking like things were dropped there, not laid out in a grid. */
 export const SCATTER: { x: number; y: number; rot: number }[] = [
-  { x: 20, y: 570, rot: -7 },
-  { x: 165, y: 566, rot: 4 },
-  { x: 310, y: 574, rot: -3 },
-  { x: 455, y: 566, rot: 8 },
-  { x: 600, y: 572, rot: -5 },
-  { x: 745, y: 566, rot: 3 },
-  { x: 890, y: 574, rot: -9 },
-  { x: 1035, y: 568, rot: 6 },
-  { x: 20, y: 668, rot: 7 },
-  { x: 165, y: 660, rot: -4 },
-  { x: 310, y: 670, rot: 3 },
-  { x: 455, y: 662, rot: -7 },
+  { x: 54, y: 548, rot: -6 },
+  { x: 322, y: 560, rot: 3 },
+  { x: 508, y: 548, rot: -2 },
+  { x: 800, y: 558, rot: 5 },
+  { x: 1004, y: 546, rot: -7 },
+  { x: 24, y: 654, rot: 4 },
+  { x: 238, y: 662, rot: -3 },
+  { x: 468, y: 650, rot: 2 },
+  { x: 726, y: 660, rot: -5 },
+  { x: 968, y: 652, rot: 6 },
 ]
 
 export interface Rect {

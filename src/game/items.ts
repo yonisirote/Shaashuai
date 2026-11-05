@@ -5,6 +5,11 @@
  * the actual teaching. Keep them one short sentence, aimed at a 7 year old.
  * The drawings live in `src/art/ItemArt.tsx`, keyed by `id`.
  *
+ * The roster is deliberately short and blunt. A child has to recognise every
+ * object in one glance at ~120px, so each item is a single familiar thing:
+ * a branch, a rock, a metal sheet, a box. Clever-but-ambiguous materials
+ * (tied canvas, schach mat, loose sheet) were cut for that reason.
+ *
  * HALACHIC REVIEW REQUIRED before this ships anywhere public.
  */
 
@@ -24,19 +29,19 @@ export interface Item {
 export const ITEMS: Item[] = [
   {
     id: 'palm',
-    label: 'Palm branches',
+    label: 'Palm branch',
     role: 'schach',
     valid: true,
     praise: 'It grew from the ground and then it was cut. Perfect schach!',
     why: '',
   },
   {
-    id: 'loose-sheet',
-    label: 'Loose sheet',
+    id: 'wood-panels',
+    label: 'Wooden panels',
     role: 'wall',
-    valid: false,
-    praise: '',
-    why: 'A loose sheet waves in the wind. If it moves, it is not a wall. Tie it tight!',
+    valid: true,
+    praise: 'Strong panels that stand up in the wind. That is a real wall!',
+    why: '',
   },
   {
     id: 'bamboo',
@@ -55,14 +60,6 @@ export const ITEMS: Item[] = [
     why: 'Plastic did not grow from the ground, so it cannot be schach.',
   },
   {
-    id: 'wood-panels',
-    label: 'Wooden panels',
-    role: 'wall',
-    valid: true,
-    praise: 'Strong panels that stand up in the wind. That is a real wall!',
-    why: '',
-  },
-  {
     id: 'pine',
     label: 'Pine branches',
     role: 'schach',
@@ -71,35 +68,11 @@ export const ITEMS: Item[] = [
     why: '',
   },
   {
-    id: 'hole',
-    label: 'Wall with a hole',
-    role: 'wall',
-    valid: false,
-    praise: '',
-    why: 'A wall with a big hole in the middle is not a wall. Close the gap!',
-  },
-  {
-    id: 'metal',
-    label: 'Metal sheet',
-    role: 'schach',
-    valid: false,
-    praise: '',
-    why: 'Metal did not grow either. That is a roof, not schach.',
-  },
-  {
-    id: 'canvas',
-    label: 'Tied canvas',
-    role: 'wall',
-    valid: true,
-    praise: 'Tied tight to the frame, so it will not flap around.',
-    why: '',
-  },
-  {
-    id: 'mat',
-    label: 'Schach mat',
+    id: 'log',
+    label: 'Wood log',
     role: 'schach',
     valid: true,
-    praise: 'Only a mat made specially for schach. This one has a hechsher!',
+    praise: 'A log comes from a tree that grew in the ground. Good schach!',
     why: '',
   },
   {
@@ -111,12 +84,28 @@ export const ITEMS: Item[] = [
     why: '',
   },
   {
+    id: 'metal',
+    label: 'Metal sheet',
+    role: 'wall',
+    valid: true,
+    praise: 'A strong metal sheet. It will not blow over.',
+    why: '',
+  },
+  {
     id: 'board',
     label: 'Wide board',
     role: 'schach',
     valid: false,
     praise: '',
     why: 'A board this wide counts as a ceiling, not schach.',
+  },
+  {
+    id: 'box',
+    label: 'Cardboard box',
+    role: 'wall',
+    valid: false,
+    praise: '',
+    why: 'A cardboard box is light. The wind blows it over, so it is not a wall.',
   },
 ]
 
@@ -128,7 +117,7 @@ export const ITEM_BY_ID: Record<string, Item> = Object.fromEntries(
 export const SCENE_COPY = {
   balcony:
     'There is a balcony right above there. Schach has to be under open sky!',
-  wallOnRoof: 'Wood and canvas go on the sides. Schach goes on top!',
+  wallOnRoof: 'Walls go on the sides. Schach goes on top!',
   schachOnWalls: 'Schach goes up on the roof, not down here!',
   allFull: 'It is already full there. Try somewhere else!',
   winTitle: 'Your sukkah is ready!',

@@ -96,7 +96,7 @@ export function YardItem({ item, x, y, scale, rotate = 0, placed, onPickup, onDr
       {/* Name tag while carrying: the art alone cannot carry every object at
           60px wide, and the name is part of what we are teaching. */}
       {dragging && (
-        <div className="pointer-events-none absolute left-1/2 top-[80px] -translate-x-1/2 whitespace-nowrap rounded-full bg-slate-900/85 px-3.5 py-1 text-[20px] font-bold leading-snug text-white shadow-lg">
+        <div className="pointer-events-none absolute left-1/2 top-[92px] -translate-x-1/2 whitespace-nowrap rounded-full bg-slate-900/85 px-3.5 py-1 text-[20px] font-bold leading-snug text-white shadow-lg">
           {item.label}
         </div>
       )}

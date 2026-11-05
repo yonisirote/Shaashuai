@@ -28,11 +28,11 @@ export function SurfaceDefs() {
         <rect x="23.5" y="9.5" width="13" height="6.5" rx="1.5" fill="#b5bdc6" />
       </pattern>
 
-      <pattern id="wall-canvas" width="34" height="34" patternUnits="userSpaceOnUse">
-        <rect width="34" height="34" fill="#efe0bd" />
-        <path d="M0,34 L34,0" stroke="#dbc99f" strokeWidth="2" />
-        <path d="M17,0 V34" stroke="#e6d6b0" strokeWidth="1.6" />
-        <circle cx="17" cy="17" r="2.6" fill="#c9a86d" />
+      <pattern id="wall-metal" width="18" height="26" patternUnits="userSpaceOnUse">
+        <rect width="18" height="26" fill="#a9b7c5" />
+        <rect x="1" width="6" height="26" fill="#d3dde7" />
+        <rect x="7" width="4" height="26" fill="#8d9daf" />
+        <rect x="11" width="5" height="26" fill="#bcc9d5" />
       </pattern>
 
       {/* ---------------- roof (schach) ---------------- */}
@@ -61,10 +61,11 @@ export function SurfaceDefs() {
         </g>
       </pattern>
 
-      <pattern id="roof-mat" width="11" height="11" patternUnits="userSpaceOnUse">
-        <rect width="11" height="11" fill="#dcc894" />
-        <path d="M0,3.5 H11 M0,7.5 H11" stroke="#c2a86e" strokeWidth="2" />
-        <path d="M3.5,0 V11 M7.5,0 V11" stroke="#cdb47c" strokeWidth="1.4" />
+      <pattern id="roof-log" width="24" height="30" patternUnits="userSpaceOnUse">
+        <rect width="24" height="30" fill="#8a5f34" />
+        <rect x="2" width="20" height="30" fill="#a97a44" />
+        <path d="M6,0 V30 M11,0 V30 M16,0 V30" stroke="#8a5f34" strokeWidth="1.4" opacity=".7" />
+        <path d="M0,0 H24" stroke="#6f4a28" strokeWidth="2" opacity=".6" />
       </pattern>
 
       {/* ---------------- scenery ---------------- */}
