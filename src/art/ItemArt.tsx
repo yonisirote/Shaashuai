@@ -19,6 +19,41 @@ function Shadow() {
   return <ellipse cx="56" cy="77" rx="33" ry="5.5" fill="rgba(0,0,0,.14)" />
 }
 
+/**
+ * A palm frond is a single curved spine with dozens of narrow leaflets. Drawing
+ * the leaflets from the spine (instead of a few broad leaves) is what separates
+ * "palm" from "random fern" at 60px wide.
+ */
+const PALM_LEAFLETS = (() => {
+  const leaflets: { d: string; tone: 0 | 1 }[] = []
+  const p0 = { x: 8, y: 74 }
+  const p1 = { x: 54, y: 46 }
+  const p2 = { x: 106, y: 10 }
+  for (let i = 1; i <= 14; i++) {
+    const t = i / 15
+    const mt = 1 - t
+    const x = mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x
+    const y = mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y
+    const dx = 2 * mt * (p1.x - p0.x) + 2 * t * (p2.x - p1.x)
+    const dy = 2 * mt * (p1.y - p0.y) + 2 * t * (p2.y - p1.y)
+    const angle = Math.atan2(dy, dx)
+    // Longest leaflets mid-frond, short at the base and the tip.
+    const len = 10 + 22 * Math.sin(Math.PI * t * 0.92)
+    for (const side of [-1, 1]) {
+      const a = angle + side * 0.95
+      const ex = x + Math.cos(a) * len
+      const ey = y + Math.sin(a) * len
+      const mx = x + Math.cos(a - side * 0.2) * len * 0.55
+      const my = y + Math.sin(a - side * 0.2) * len * 0.55
+      leaflets.push({
+        d: `M${x.toFixed(1)},${y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`,
+        tone: ((i + (side > 0 ? 1 : 0)) % 2) as 0 | 1,
+      })
+    }
+  }
+  return leaflets
+})()
+
 /** Needle clusters along the pine branch, computed once. */
 const PINE_NEEDLES = (() => {
   const needles: string[] = []
@@ -52,14 +87,16 @@ function render(id: string) {
     case 'palm':
       return (
         <g {...line}>
-          <path d="M14,70 Q56,50 100,20" stroke="#6b4a2a" strokeWidth={4} fill="none" />
-          <path d="M20,68 Q16,46 30,34 Q36,50 32,66 Z" fill="#5aa64a" />
-          <path d="M34,62 Q32,38 50,26 Q52,46 44,62 Z" fill="#3f8a37" />
-          <path d="M50,55 Q50,30 70,20 Q68,42 58,55 Z" fill="#5aa64a" />
-          <path d="M64,48 Q68,26 90,16 Q84,38 72,50 Z" fill="#3f8a37" />
-          <path d="M30,64 Q38,76 56,80 Q46,66 40,60 Z" fill="#3f8a37" />
-          <path d="M48,58 Q58,72 78,74 Q64,60 56,53 Z" fill="#5aa64a" />
-          <path d="M66,50 Q78,62 98,60 Q82,50 74,44 Z" fill="#3f8a37" />
+          <path d="M8,74 Q54,46 106,10" stroke="#6b4a2a" strokeWidth={3.5} fill="none" />
+          {PALM_LEAFLETS.map((leaf, i) => (
+            <path
+              key={i}
+              d={leaf.d}
+              fill="none"
+              stroke={leaf.tone ? '#3f8a37' : '#5aa64a'}
+              strokeWidth={3.4}
+            />
+          ))}
         </g>
       )
 
@@ -97,14 +134,37 @@ function render(id: string) {
     case 'mat':
       return (
         <g {...line}>
-          <polygon points="12,54 60,14 104,32 56,72" fill="#dcc894" />
-          <g stroke="#b99c60" strokeWidth={1.8}>
-            {Array.from({ length: 9 }, (_, i) => (
-              <line key={i} x1={12 + i * 6.2} y1={54 - i * 4.6} x2={56 + i * 6.2} y2={72 - i * 4.6} />
-            ))}
-          </g>
-          <polygon points="12,54 60,14 104,32 56,72" fill="none" />
-          <path d="M12,54 L56,72" stroke="#a98a4f" strokeWidth={5} />
+          {/* A reed mat: alternating reeds with three cords binding them. The
+              strong horizontal stripes keep it from reading as canvas. */}
+          <polygon points="10,32 96,18 104,56 18,72" fill="#dcc38a" />
+          {Array.from({ length: 13 }, (_, i) => {
+            const t = 0.06 + i * 0.073
+            return (
+              <line
+                key={`r${i}`}
+                x1={10 + 8 * t}
+                y1={32 + 40 * t}
+                x2={96 + 8 * t}
+                y2={18 + 38 * t}
+                stroke={i % 2 ? '#c8a96a' : '#efdcae'}
+                strokeWidth={2.4}
+                strokeLinecap="butt"
+              />
+            )
+          })}
+          {[0.22, 0.5, 0.78].map((u) => (
+            <line
+              key={`c${u}`}
+              x1={10 + 86 * u}
+              y1={32 - 14 * u}
+              x2={18 + 86 * u}
+              y2={72 - 16 * u}
+              stroke="#a8793f"
+              strokeWidth={3.2}
+              strokeLinecap="round"
+            />
+          ))}
+          <polygon points="10,32 96,18 104,56 18,72" fill="none" strokeWidth={3} />
         </g>
       )
 
@@ -140,43 +200,105 @@ function render(id: string) {
     case 'canvas':
       return (
         <g {...line}>
-          <path d="M12,30 Q56,16 100,28 L98,62 Q56,74 14,64 Z" fill="#efe0bd" />
-          <path d="M13,44 Q56,34 99,44" stroke="#d6c39a" strokeWidth={2.2} fill="none" />
-          <path d="M30,21 L33,66" stroke="#a9793f" strokeWidth={4.5} />
-          <path d="M74,22 L77,66" stroke="#a9793f" strokeWidth={4.5} />
+          {/* Canvas lashed to two posts. Taut edges and visible rope are the
+              whole point: this is the opposite of the flapping loose sheet. */}
+          <path d="M6,12 H18 V72 L12,80 L6,72 Z" fill="#c08a4f" />
+          <path d="M94,12 H106 V72 L100,80 L94,72 Z" fill="#a9763d" />
+          <path d="M9.5,18 V64" stroke="#d8a463" strokeWidth={3} opacity=".6" />
+          <path d="M18,22 H94 V64 H18 Z" fill="#f2e6c6" />
+          <path d="M32,22 V64 M60,22 V64" stroke="#ddcaa0" strokeWidth={2} fill="none" />
+          {/* rope wraps tying the canvas to each post */}
+          {[20, 58].map((y) => (
+            <g key={y}>
+              <rect x="2" y={y} width="22" height="5" rx="2.5" fill="#c69a5e" />
+              <rect x="88" y={y} width="22" height="5" rx="2.5" fill="#c69a5e" />
+            </g>
+          ))}
+          <circle cx="99" cy="31" r="4" fill="#c69a5e" />
+          <path d="M99,34 Q105,43 101,51" stroke="#c69a5e" strokeWidth={3} fill="none" />
         </g>
       )
 
     case 'loose-sheet':
       return (
         <g {...line}>
-          <path d="M10,58 Q18,30 40,26 Q66,20 84,28 Q104,36 98,60 Q84,74 54,72 Q24,74 10,58 Z" fill="#fbfbfd" />
-          <path d="M26,36 Q40,52 34,66" stroke="#dcdce6" strokeWidth={2.5} fill="none" />
-          <path d="M56,30 Q64,50 58,68" stroke="#dcdce6" strokeWidth={2.5} fill="none" />
-          <path d="M84,34 Q88,50 82,64" stroke="#dcdce6" strokeWidth={2.5} fill="none" />
-          <path d="M98,24 q7,-7 13,0" stroke="#c9cdd8" strokeWidth={2} fill="none" />
-          <path d="M100,34 q6,-5 11,0" stroke="#c9cdd8" strokeWidth={2} fill="none" />
+          {/* A bedsheet on a clothesline, one corner caught by the wind. The
+              rope and pegs are what make "sheet" readable at a glance. */}
+          <path d="M0,17 Q56,28 112,10" stroke="#9c7a52" strokeWidth={2.5} fill="none" />
+          {/* a rectangle of cloth with a sagging hem: what a sheet on a line
+              actually looks like, as opposed to a rounded sack */}
+          <path
+            d="M21,24 C40,28 72,23 91,18 L92,62 C70,68 42,70 22,66 Z"
+            fill="#fbfbfd"
+          />
+          <path d="M23,60 C44,64 70,62 91,56" stroke="#e2e2ec" strokeWidth={2.2} fill="none" />
+          <path d="M40,28 Q46,46 40,66" stroke="#dcdce6" strokeWidth={2.5} fill="none" />
+          <path d="M62,25 Q68,46 62,65" stroke="#dcdce6" strokeWidth={2.5} fill="none" />
+          <path d="M30,29 Q34,46 30,66" stroke="#e7e7ef" strokeWidth={2} fill="none" />
+          <path d="M82,22 Q86,44 83,63" stroke="#e7e7ef" strokeWidth={2} fill="none" />
+          <g fill="#d8a463">
+            <rect x="40" y="16" width="6" height="14" rx="2.5" />
+            <rect x="68" y="14" width="6" height="14" rx="2.5" />
+          </g>
+          {/* wind */}
+          <path d="M100,30 q7,-6 12,-3" stroke="#9db8cc" strokeWidth={2} fill="none" strokeLinecap="round" />
+          <path d="M104,60 q8,2 10,-4" stroke="#9db8cc" strokeWidth={2} fill="none" strokeLinecap="round" />
         </g>
       )
 
     case 'hole':
       return (
         <g {...line}>
-          <rect x="10" y="18" width="92" height="52" rx="3" fill="#c98a4b" />
-          <path d="M12,28 H100 M12,58 H100" stroke="#b07a3e" strokeWidth={2} />
-          <path d="M42,26 L62,22 L68,38 L60,52 L44,50 L36,38 Z" fill="#241a12" stroke="#7a5327" />
+          {/* A real hole: the cut-out is evenodd, so the grass shows through. */}
+          <path
+            d="M10,20 H102 V68 H10 Z M40,34 L48,24 L58,22 L66,30 L68,42 L60,52 L49,54 L41,46 Z"
+            fillRule="evenodd"
+            fill="#c98a4b"
+          />
+          <path d="M10,28 H38 M70,28 H102 M10,58 H42 M60,58 H102" stroke="#b07a3e" strokeWidth={2} />
+          <path
+            d="M40,34 L48,24 L58,22 L66,30 L68,42 L60,52 L49,54 L41,46 Z"
+            fill="none"
+            stroke="#8a5a2b"
+            strokeWidth={2.5}
+          />
         </g>
       )
 
     case 'tarp':
       return (
         <g {...line}>
-          <path d="M10,56 Q14,26 40,22 L70,18 Q96,22 102,46 Q98,66 70,72 L40,74 Q16,72 10,56 Z" fill="#4f94db" />
-          <path d="M24,28 Q46,44 40,70" stroke="#3b76b5" strokeWidth={2.5} fill="none" />
-          <path d="M68,22 Q60,46 78,70" stroke="#3b76b5" strokeWidth={2.5} fill="none" />
-          <circle cx="17" cy="40" r="3" fill="#dbe8f6" />
-          <circle cx="97" cy="34" r="3" fill="#dbe8f6" />
-          <circle cx="99" cy="56" r="3" fill="#dbe8f6" />
+          {/* Blue plastic with a stitched hem and metal grommets. Grommets are
+              the fastest way to say "tarpaulin" rather than "blue beanbag". */}
+          <path
+            d="M9,29 C31,23 74,18 101,23 L105,55 C82,63 34,69 12,63 C8,55 7,37 9,29 Z"
+            fill="#4a92d9"
+          />
+          {/* creases, not patches: a tarp is a sheet with folds */}
+          <path d="M30,26 Q40,46 46,66" stroke="#66a9e6" strokeWidth={4} fill="none" opacity=".8" />
+          <path d="M72,23 Q78,44 82,64" stroke="#3a7cc0" strokeWidth={3} fill="none" opacity=".7" />
+          <path
+            d="M16,32 C34,27 74,23 97,27 L100,52 C80,58 36,64 17,59 C13,52 13,39 16,32 Z"
+            fill="none"
+            stroke="#dbe9f7"
+            strokeWidth={2}
+            strokeDasharray="5 4"
+            opacity=".9"
+          />
+          {[
+            [12, 33],
+            [97, 27],
+            [101, 51],
+            [15, 59],
+          ].map(([gx, gy]) => (
+            <g key={`${gx}-${gy}`}>
+              <circle cx={gx} cy={gy} r="5.2" fill="#d7dee6" />
+              <circle cx={gx} cy={gy} r="5.2" fill="none" stroke="#6e7c8a" strokeWidth={1.4} />
+              <circle cx={gx} cy={gy} r="2.3" fill="#2c639f" />
+            </g>
+          ))}
+          {/* a rope still threaded through the corner grommet */}
+          <path d="M12,33 Q5,27 3,20" fill="none" stroke="#c69a5e" strokeWidth={2.6} strokeLinecap="round" />
         </g>
       )
 
