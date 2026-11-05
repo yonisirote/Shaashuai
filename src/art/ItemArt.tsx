@@ -268,37 +268,35 @@ function render(id: string) {
     case 'tarp':
       return (
         <g {...line}>
-          {/* Blue plastic with a stitched hem and metal grommets. Grommets are
-              the fastest way to say "tarpaulin" rather than "blue beanbag". */}
+          {/* A tarp rolled up, with a skirt of it unrolled in front. A flat
+              blue sheet reads as a blue mat at this size; a long roll with a
+              spiral end reads as a roll at any size. */}
           <path
-            d="M9,29 C31,23 74,18 101,23 L105,55 C82,63 34,69 12,63 C8,55 7,37 9,29 Z"
+            d="M12,44 L100,38 L104,58 C95,66 86,61 78,67 C68,74 54,70 44,72 C32,74 21,69 12,65 Z"
             fill="#4a92d9"
           />
-          {/* creases, not patches: a tarp is a sheet with folds */}
-          <path d="M30,26 Q40,46 46,66" stroke="#66a9e6" strokeWidth={4} fill="none" opacity=".8" />
-          <path d="M72,23 Q78,44 82,64" stroke="#3a7cc0" strokeWidth={3} fill="none" opacity=".7" />
           <path
-            d="M16,32 C34,27 74,23 97,27 L100,52 C80,58 36,64 17,59 C13,52 13,39 16,32 Z"
+            d="M13,62 C30,68 52,66 70,70 C82,73 92,64 102,57"
             fill="none"
             stroke="#dbe9f7"
-            strokeWidth={2}
-            strokeDasharray="5 4"
-            opacity=".9"
+            strokeWidth={2.2}
           />
           {[
-            [12, 33],
-            [97, 27],
-            [101, 51],
-            [15, 59],
+            [26, 65],
+            [64, 68],
           ].map(([gx, gy]) => (
             <g key={`${gx}-${gy}`}>
-              <circle cx={gx} cy={gy} r="5.2" fill="#d7dee6" />
-              <circle cx={gx} cy={gy} r="5.2" fill="none" stroke="#6e7c8a" strokeWidth={1.4} />
-              <circle cx={gx} cy={gy} r="2.3" fill="#2c639f" />
+              <circle cx={gx} cy={gy} r="4.4" fill="#d7dee6" />
+              <circle cx={gx} cy={gy} r="4.4" fill="none" stroke="#6e7c8a" strokeWidth={1.3} />
+              <circle cx={gx} cy={gy} r="1.9" fill="#2c639f" />
             </g>
           ))}
-          {/* a rope still threaded through the corner grommet */}
-          <path d="M12,33 Q5,27 3,20" fill="none" stroke="#c69a5e" strokeWidth={2.6} strokeLinecap="round" />
+          <g transform="rotate(-4 55 38)">
+            <rect x="6" y="26" width="98" height="24" rx="12" fill="#4a92d9" />
+            <ellipse cx="17" cy="38" rx="9" ry="12" fill="#66a9e6" />
+            <path d="M17,31 a7,7 0 1 1 0,14" fill="none" stroke="#3a7cc0" strokeWidth={2} />
+            <path d="M30,32 H82" stroke="#9cc9f2" strokeWidth={3} strokeLinecap="round" />
+          </g>
         </g>
       )
 
@@ -318,13 +316,17 @@ function render(id: string) {
     case 'board':
       return (
         <g {...line}>
-          <g transform="rotate(-4 56 42)">
-            <rect x="6" y="24" width="100" height="42" rx="3" fill="#c08a4f" />
-            <path d="M16,36 Q52,28 96,38" stroke="#a36f3a" strokeWidth={2} fill="none" />
-            <path d="M16,50 Q52,42 96,52" stroke="#a36f3a" strokeWidth={2} fill="none" />
-            <circle cx="22" cy="32" r="2.2" fill="#7a5327" stroke="none" />
-            <circle cx="90" cy="32" r="2.2" fill="#7a5327" stroke="none" />
-          </g>
+          {/* One wide sheet of pale plywood, not a plank: the exposed sawn edge
+              with its ply layers is what makes it read as a big flat board. */}
+          <polygon points="4,30 100,24 106,50 10,56" fill="#e7cfa2" />
+          <polygon points="10,56 106,50 105,61 11,67" fill="#b98f57" />
+          <path d="M11,58 L105,52 M11,63 L105,57" stroke="#96703e" strokeWidth={1.6} opacity=".75" />
+          <path d="M12,35 Q54,29 98,27" stroke="#c9a266" strokeWidth={2.4} fill="none" />
+          <path d="M12,44 Q56,38 102,34" stroke="#c9a266" strokeWidth={2.4} fill="none" />
+          <path d="M20,52 Q50,48 88,45" stroke="#c9a266" strokeWidth={1.8} fill="none" />
+          <ellipse cx="62" cy="41" rx="7" ry="2.4" fill="none" stroke="#c9a266" strokeWidth={1.8} />
+          <circle cx="18" cy="33" r="2" fill="#8a6a45" stroke="none" />
+          <circle cx="95" cy="29" r="2" fill="#8a6a45" stroke="none" />
         </g>
       )
 
