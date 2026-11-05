@@ -199,41 +199,6 @@ export function SukkahScene({ walls, roof, won }: Props) {
         />
       ))}
 
-      {/* wooden sign hanging under the balcony */}
-      <g>
-        {[-60, 60].map((dx) => (
-          <line
-            key={dx}
-            x1={BALCONY_SHADOW.x + BALCONY_SHADOW.w / 2 + dx}
-            y1={BALCONY_SHADOW.y}
-            x2={BALCONY_SHADOW.x + BALCONY_SHADOW.w / 2 + dx}
-            y2={BALCONY_SHADOW.y + 12}
-            stroke="#a98f66"
-            strokeWidth="2.5"
-          />
-        ))}
-        <rect
-          x={BALCONY_SHADOW.x + BALCONY_SHADOW.w / 2 - 78}
-          y={BALCONY_SHADOW.y + 12}
-          width="156"
-          height="22"
-          rx="4"
-          fill="#f0dfc0"
-          stroke="#bfa87f"
-          strokeWidth="2"
-        />
-        <text
-          x={BALCONY_SHADOW.x + BALCONY_SHADOW.w / 2}
-          y={BALCONY_SHADOW.y + 27}
-          textAnchor="middle"
-          fontSize="11"
-          fontWeight="700"
-          fill="#6b5334"
-        >
-          under the balcony
-        </text>
-      </g>
-
       {/* ---------------- sukkah ---------------- */}
       {/* ground shadow sits on top of the backdrop so the sukkah is planted
           in the yard, not floating in front of it */}

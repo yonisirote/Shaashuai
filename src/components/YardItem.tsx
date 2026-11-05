@@ -74,7 +74,6 @@ export function YardItem({ item, x, y, scale, rotate = 0, placed, onPickup, onDr
   return (
     <div
       data-item={item.id}
-      title={item.label}
       aria-label={item.label}
       onPointerDown={handleDown}
       className={`absolute touch-none select-none ${dragging ? 'z-50 cursor-grabbing' : 'z-10 cursor-grab'}`}
@@ -92,14 +91,6 @@ export function YardItem({ item, x, y, scale, rotate = 0, placed, onPickup, onDr
       }}
     >
       <ItemArt item={item} />
-
-      {/* Name tag while carrying: the art alone cannot carry every object at
-          60px wide, and the name is part of what we are teaching. */}
-      {dragging && (
-        <div className="pointer-events-none absolute left-1/2 top-[92px] -translate-x-1/2 whitespace-nowrap rounded-full bg-slate-900/85 px-3.5 py-1 text-[20px] font-bold leading-snug text-white shadow-lg">
-          {item.label}
-        </div>
-      )}
     </div>
   )
 }
