@@ -200,22 +200,34 @@ function render(id: string) {
     case 'canvas':
       return (
         <g {...line}>
-          {/* Canvas lashed to two posts. Taut edges and visible rope are the
-              whole point: this is the opposite of the flapping loose sheet. */}
-          <path d="M6,12 H18 V72 L12,80 L6,72 Z" fill="#c08a4f" />
-          <path d="M94,12 H106 V72 L100,80 L94,72 Z" fill="#a9763d" />
-          <path d="M9.5,18 V64" stroke="#d8a463" strokeWidth={3} opacity=".6" />
-          <path d="M18,22 H94 V64 H18 Z" fill="#f2e6c6" />
-          <path d="M32,22 V64 M60,22 V64" stroke="#ddcaa0" strokeWidth={2} fill="none" />
-          {/* rope wraps tying the canvas to each post */}
-          {[20, 58].map((y) => (
-            <g key={y}>
-              <rect x="2" y={y} width="22" height="5" rx="2.5" fill="#c69a5e" />
-              <rect x="88" y={y} width="22" height="5" rx="2.5" fill="#c69a5e" />
+          {/* A taut canvas panel laced down with rope. The rope X and the four
+              corner grommets are the "tied" tell; without them a beige
+              rectangle is indistinguishable from a scroll. */}
+          <path d="M10,18 L102,14 L100,66 L12,70 Z" fill="#f2e6c6" />
+          <path
+            d="M15,23 L97,19 L95,61 L17,65 Z"
+            fill="none"
+            stroke="#ddcaa0"
+            strokeWidth={1.6}
+            strokeDasharray="4 3"
+          />
+          <path d="M36,21 Q40,42 38,67" stroke="#e6d6b2" strokeWidth={2} fill="none" />
+          <path d="M72,19 Q76,40 74,65" stroke="#e6d6b2" strokeWidth={2} fill="none" />
+          {[
+            [15, 23],
+            [97, 19],
+            [95, 61],
+            [17, 65],
+          ].map(([gx, gy]) => (
+            <g key={`${gx}-${gy}`}>
+              <circle cx={gx} cy={gy} r="5" fill="#d7dee6" />
+              <circle cx={gx} cy={gy} r="5" fill="none" stroke="#6e7c8a" strokeWidth={1.4} />
+              <circle cx={gx} cy={gy} r="2.2" fill="#b8a071" />
             </g>
           ))}
-          <circle cx="99" cy="31" r="4" fill="#c69a5e" />
-          <path d="M99,34 Q105,43 101,51" stroke="#c69a5e" strokeWidth={3} fill="none" />
+          <path d="M15,23 L95,61 M97,19 L17,65" stroke="#c69a5e" strokeWidth={4.2} strokeLinecap="round" />
+          <circle cx="56" cy="42" r="5" fill="#c69a5e" />
+          <path d="M56,47 q3,6 -1,9" stroke="#c69a5e" strokeWidth={2.6} fill="none" strokeLinecap="round" />
         </g>
       )
 
