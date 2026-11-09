@@ -2,12 +2,14 @@ import { SurfaceDefs } from '../art/patterns'
 import { ITEM_BY_ID } from '../game/items'
 import {
   BALCONY,
-  BALCONY_SHADOW,
   FAR,
   FLOOR,
   GROUND_Y,
   HOUSE,
   NEAR,
+  PORCH_GROUND_SHADOW,
+  PORCH_ROOF_SLOT,
+  PORCH_SOFFIT,
   ROOF_SECTIONS,
   STAGE,
   WALL_SLOTS,
@@ -18,6 +20,7 @@ interface Props {
   walls: (string | null)[]
   roof: (string | null)[]
   won: boolean
+  porchFlash?: boolean
 }
 
 /** Which pattern to paint a wall with once it holds a material. */
@@ -60,7 +63,7 @@ const ROOF_STARS = [
   [720, 290],
 ]
 
-export function SukkahScene({ walls, roof, won }: Props) {
+export function SukkahScene({ walls, roof, won, porchFlash = false }: Props) {
   return (
     <svg
       viewBox={`0 0 ${STAGE.w} ${STAGE.h}`}
@@ -72,6 +75,13 @@ export function SukkahScene({ walls, roof, won }: Props) {
 
       {/* ---------------- sky ---------------- */}
       <rect width={STAGE.w} height={STAGE.h} fill="url(#sky)" />
+      {/* Subtle warm sunbeams angled toward the open-sky sukkah roof */}
+      {!won && (
+        <g opacity=".85">
+          <polygon points="120,112 245,215 495,215" fill="url(#sunBeam)" />
+          <polygon points="120,112 520,215 760,215" fill="url(#sunBeam)" />
+        </g>
+      )}
       <circle cx="120" cy="112" r="60" fill="url(#sunGlow)" />
       <g fill="rgba(255,255,255,.85)">
         <ellipse cx="330" cy="96" rx="60" ry="21" />
@@ -124,80 +134,186 @@ export function SukkahScene({ walls, roof, won }: Props) {
       </g>
 
       {/* ---------------- house ---------------- */}
-      <polygon points="970,190 1114,96 1240,190" fill="#c96b4e" />
+      <polygon points="955,115 1102,34 1245,115" fill="#c96b4e" stroke="#9e4d34" strokeWidth="3" />
       <rect x={HOUSE.x} y={HOUSE.y} width={HOUSE.w} height={HOUSE.h} fill="url(#houseWall)" />
-      <rect x={HOUSE.x} y={HOUSE.y} width="7" height={HOUSE.h} fill="rgba(0,0,0,.08)" />
+      <rect x={HOUSE.x} y={HOUSE.y} width="9" height={HOUSE.h} fill="rgba(0,0,0,.1)" />
+
+      {/* Upper-floor French doors opening onto the balcony */}
       <g>
-        <rect x={HOUSE.x + 30} y={HOUSE.y + 78} width="92" height="80" rx="4" fill="#bfe8f8" stroke="#c9ae86" strokeWidth="7" />
-        {/* a warm light in the house once evening falls */}
+        <rect x={HOUSE.x + 24} y={BALCONY.y - 54} width="58" height="56" rx="3" fill="#8b5e34" />
+        <rect x={HOUSE.x + 30} y={BALCONY.y - 48} width="21" height="46" rx="2" fill="#bfe8f8" />
+        <rect x={HOUSE.x + 55} y={BALCONY.y - 48} width="21" height="46" rx="2" fill="#bfe8f8" />
         <rect
-          x={HOUSE.x + 33}
-          y={HOUSE.y + 81}
-          width="86"
-          height="74"
+          x={HOUSE.x + 30}
+          y={BALCONY.y - 48}
+          width="46"
+          height="46"
+          rx="2"
+          fill="#ffd27a"
+          style={{ opacity: won ? 0.85 : 0, transition: 'opacity 1s ease' }}
+        />
+        <line x1={HOUSE.x + 53} y1={BALCONY.y - 50} x2={HOUSE.x + 53} y2={BALCONY.y} stroke="#6b4422" strokeWidth="3.5" />
+      </g>
+
+      {/* Downstairs window & front door */}
+      <g>
+        <rect x={HOUSE.x + 106} y={HOUSE.y + 135} width="76" height="74" rx="4" fill="#bfe8f8" stroke="#c9ae86" strokeWidth="6" />
+        <rect
+          x={HOUSE.x + 109}
+          y={HOUSE.y + 138}
+          width="70"
+          height="68"
           rx="2"
           fill="#ffd27a"
           style={{ opacity: won ? 0.85 : 0, transition: 'opacity 1s ease' }}
         />
         <path
-          d={`M${HOUSE.x + 76},${HOUSE.y + 78} V${HOUSE.y + 158} M${HOUSE.x + 30},${HOUSE.y + 118} H${HOUSE.x + 122}`}
+          d={`M${HOUSE.x + 144},${HOUSE.y + 135} V${HOUSE.y + 209} M${HOUSE.x + 106},${HOUSE.y + 172} H${HOUSE.x + 182}`}
           stroke="#c9ae86"
-          strokeWidth="5"
+          strokeWidth="4.5"
         />
       </g>
-      <rect x={HOUSE.x + 100} y={HOUSE.y + 232} width="76" height={HOUSE.h - 232} rx="4" fill="#a9713c" />
-      <circle cx={HOUSE.x + 162} cy={HOUSE.y + 300} r="4" fill="#f6d97a" />
+      <rect x={HOUSE.x + 106} y={HOUSE.y + 286} width="76" height={HOUSE.h - 286} rx="4" fill="#a9713c" stroke="#7a4f25" strokeWidth="2.5" />
+      <circle cx={HOUSE.x + 168} cy={HOUSE.y + 362} r="4.2" fill="#f6d97a" />
 
-      {/* ---------------- balcony ---------------- */}
-      <rect x={BALCONY.x} y={BALCONY.y} width={BALCONY.w} height={BALCONY.h} rx="3" fill="#e9d8ba" stroke="#bfa87f" strokeWidth="3" />
-      {Array.from({ length: Math.max(2, Math.floor((BALCONY.w - 16) / 23)) }, (_, i) => (
-        <rect key={i} x={BALCONY.x + 12 + i * 23} y={BALCONY.y - 34} width="4" height="34" fill="#c9b189" />
-      ))}
-      <rect x={BALCONY.x + 4} y={BALCONY.y - 42} width={BALCONY.w - 8} height="9" rx="4" fill="#b89f76" />
-
-      {/* the shaded strip under the balcony. Only a ground shadow and faint
-          projection lines: a filled column over open sky read as a glass pane. */}
-      {[BALCONY_SHADOW.x + 4, BALCONY_SHADOW.x + BALCONY_SHADOW.w - 4].map((x) => (
-        <line
-          key={x}
-          x1={x}
-          y1={BALCONY_SHADOW.y}
-          x2={x}
-          y2={GROUND_Y}
-          stroke="#2c4a35"
-          strokeWidth="2"
-          strokeDasharray="5 9"
-          opacity=".35"
-        />
-      ))}
+      {/* ---------------- porch shade & 3D balcony ---------------- */}
+      {/* 1. Deep cast shadow falling from the underside of the high balcony to the ground */}
+      <polygon
+        points={`${BALCONY.x},${BALCONY.y + BALCONY.h} ${HOUSE.x},${BALCONY.y + BALCONY.h} ${HOUSE.x},${GROUND_Y} ${BALCONY.x},${GROUND_Y}`}
+        fill="url(#porchShadeColumn)"
+      />
+      {/* Dark shadow footprint on the grass */}
+      <polygon points={toPoints(PORCH_GROUND_SHADOW)} fill="#0c1f14" opacity=".42" />
       <ellipse
-        cx={BALCONY_SHADOW.x + BALCONY_SHADOW.w / 2}
-        cy={GROUND_Y + 2}
-        rx={BALCONY_SHADOW.w * 0.44}
+        cx={(BALCONY.x + HOUSE.x) / 2}
+        cy={GROUND_Y + 3}
+        rx={(HOUSE.x - BALCONY.x) * 0.48}
         ry="14"
-        fill="#123018"
-        opacity="0.2"
+        fill="#0c1f14"
+        opacity=".3"
       />
-      <rect
-        x={BALCONY.x + 4}
-        y={BALCONY.y + BALCONY.h}
-        width={BALCONY.w - 8}
-        height="6"
-        rx="3"
-        fill="rgba(0,0,0,.16)"
+      {/* Crisp left shadow edge from the balcony corner down to the ground */}
+      <line
+        x1={BALCONY.x}
+        y1={BALCONY.y + BALCONY.h}
+        x2={BALCONY.x}
+        y2={GROUND_Y}
+        stroke="#1b2d45"
+        strokeWidth="2.5"
+        strokeDasharray="7 7"
+        opacity=".55"
       />
 
-      {/* a couple of brackets under the slab — enough structure to read as a
-          real balcony without turning the shaded spot into a carport */}
-      {[BALCONY.x + 70, BALCONY.x + BALCONY.w - 70].map((x) => (
-        <path
-          key={x}
-          d={`M${x},${BALCONY.y + BALCONY.h + 2} L${x},${BALCONY.y + BALCONY.h + 30} L${x - 40},${BALCONY.y + BALCONY.h + 2} Z`}
-          fill="#e3cfa9"
-          stroke="#bfa87f"
-          strokeWidth="2"
+      {/* 2. Tempting dashed roof slot right under the balcony overhang (in the shade) */}
+      {!won && (
+        <polygon
+          points={toPoints(PORCH_ROOF_SLOT)}
+          fill={porchFlash ? 'rgba(244,63,94,.28)' : 'rgba(15,30,54,.18)'}
+          stroke={porchFlash ? '#f43f5e' : 'rgba(92,68,44,.58)'}
+          strokeWidth={porchFlash ? 4.5 : 3.2}
+          strokeDasharray="12 9"
+          strokeLinecap="round"
+        />
+      )}
+
+      {/* 3. 3D underside soffit bevel & heavy carved brackets under the balcony slab */}
+      <polygon
+        points={toPoints(PORCH_SOFFIT)}
+        fill={porchFlash ? '#8f2d38' : '#59422c'}
+        stroke="#2e2116"
+        strokeWidth="2.2"
+      />
+      {[795, 855, 915, 965].map((jx) => (
+        <line
+          key={jx}
+          x1={jx}
+          y1={BALCONY.y + BALCONY.h + 1}
+          x2={jx + 8}
+          y2={BALCONY.y + BALCONY.h + 11}
+          stroke="#2e2116"
+          strokeWidth="3.5"
         />
       ))}
+      {/* Two curved timber corbel brackets bracing the balcony to the house */}
+      <path
+        d={`M${HOUSE.x},${BALCONY.y + BALCONY.h + 12} L${HOUSE.x - 95},${BALCONY.y + BALCONY.h + 12} Q${HOUSE.x - 24},${BALCONY.y + BALCONY.h + 26} ${HOUSE.x},${BALCONY.y + BALCONY.h + 76} Z`}
+        fill="#8c6239"
+        stroke="#4a321a"
+        strokeWidth="2.5"
+      />
+      <path
+        d={`M${BALCONY.x + 36},${BALCONY.y + BALCONY.h + 12} L${BALCONY.x + 74},${BALCONY.y + BALCONY.h + 12} L${BALCONY.x + 54},${BALCONY.y + BALCONY.h + 28} Z`}
+        fill="#75502c"
+        stroke="#4a321a"
+        strokeWidth="2"
+      />
+
+      {/* 4. Porch deck slab & moulded fascia */}
+      <rect
+        x={BALCONY.x - 4}
+        y={BALCONY.y}
+        width={BALCONY.w + 4}
+        height={BALCONY.h}
+        rx="3"
+        fill="#e8d5b5"
+        stroke="#6e5233"
+        strokeWidth="2.5"
+      />
+      <rect x={BALCONY.x - 4} y={BALCONY.y + BALCONY.h - 6} width={BALCONY.w + 4} height="6" fill="#c4a87e" />
+      <rect x={BALCONY.x - 7} y={BALCONY.y - 5} width={BALCONY.w + 7} height="6" rx="3" fill="#f5e7cd" stroke="#6e5233" strokeWidth="2" />
+
+      {/* 5. Balustrade railing, corner newel post with finial, and flower planter box */}
+      <g>
+        {Array.from({ length: 9 }, (_, i) => {
+          const bx = BALCONY.x + 20 + i * 22
+          return (
+            <rect
+              key={i}
+              x={bx}
+              y={BALCONY.y - 42}
+              width="6"
+              height="38"
+              rx="2"
+              fill="#d8c098"
+              stroke="#6e5233"
+              strokeWidth="1.8"
+            />
+          )
+        })}
+        <rect x={BALCONY.x + 2} y={BALCONY.y - 48} width={BALCONY.w - 2} height="8" rx="4" fill="#9c6b3b" stroke="#4a321a" strokeWidth="2.2" />
+        <rect x={BALCONY.x - 4} y={BALCONY.y - 52} width="14" height="48" rx="2" fill="#e8d5b5" stroke="#6e5233" strokeWidth="2.2" />
+        <circle cx={BALCONY.x + 3} cy={BALCONY.y - 58} r="6" fill="#c49358" stroke="#4a321a" strokeWidth="2.2" />
+
+        {/* Terracotta flower box hanging on the porch railing */}
+        <polygon
+          points={`${BALCONY.x + 56},${BALCONY.y - 28} ${BALCONY.x + 148},${BALCONY.y - 28} ${BALCONY.x + 142},${BALCONY.y - 8} ${BALCONY.x + 62},${BALCONY.y - 8}`}
+          fill="#c85a38"
+          stroke="#5c2818"
+          strokeWidth="2.2"
+        />
+        <rect x={BALCONY.x + 53} y={BALCONY.y - 32} width="98" height="6" rx="2" fill="#de6d49" stroke="#5c2818" strokeWidth="2" />
+        {[68, 84, 102, 118, 134].map((fx, idx) => (
+          <g key={fx}>
+            <circle cx={BALCONY.x + fx} cy={BALCONY.y - 36} r="7.5" fill={idx % 2 ? '#3f9138' : '#57ad49'} />
+            <circle
+              cx={BALCONY.x + fx + (idx % 2 ? 2 : -2)}
+              cy={BALCONY.y - 39}
+              r="4"
+              fill={idx % 2 ? '#f43f5e' : '#fbbf24'}
+            />
+          </g>
+        ))}
+      </g>
+
+      {/* Red warning highlight when player tries placing schach under the porch */}
+      {porchFlash && (
+        <g stroke="#f43f5e" strokeWidth="4" fill="none" strokeLinecap="round">
+          <rect x={BALCONY.x - 8} y={BALCONY.y - 6} width={BALCONY.w + 8} height={BALCONY.h + 18} rx="5" />
+          {[790, 840, 890].map((ax) => (
+            <path key={ax} d={`M${ax},${BALCONY.y + BALCONY.h + 16} V${NEAR.top + 38} m-8,-9 l8,9 l8,-9`} />
+          ))}
+        </g>
+      )}
 
       {/* ---------------- sukkah ---------------- */}
       {/* ground shadow sits on top of the backdrop so the sukkah is planted

@@ -132,14 +132,40 @@ export const ROOF_BAND = {
 
 // ---------------------------------------------------------------- house + balcony
 
-export const HOUSE = { x: 1000, y: 190, w: 200, h: GROUND_Y - 190 }
-export const BALCONY = { x: 790, y: 215, w: 210, h: 34 }
+export const HOUSE = { x: 985, y: 112, w: 215, h: GROUND_Y - 112 }
+/** High second-floor porch/balcony overhanging the right side of the yard (flush with NEAR.right = 760). */
+export const BALCONY = { x: 760, y: 174, w: 225, h: 24 }
+
+/** 3D underside bevel of the balcony slab (above NEAR.top = 215 so the overhang gap is visible). */
+export const PORCH_SOFFIT: Poly = [
+  [BALCONY.x, BALCONY.y + BALCONY.h],
+  [HOUSE.x, BALCONY.y + BALCONY.h],
+  [HOUSE.x, BALCONY.y + BALCONY.h + 12],
+  [BALCONY.x + 12, BALCONY.y + BALCONY.h + 12],
+]
+
+/** A tempting shaded roof slot right under the balcony overhang, between the sukkah (x=760) and the house. */
+export const PORCH_ROOF_SLOT: Poly = [
+  [BALCONY.x + 4, NEAR.top + 8],
+  [BALCONY.x + 156, NEAR.top + 8],
+  [BALCONY.x + 140, NEAR.top + 76],
+  [BALCONY.x + 4, NEAR.top + 76],
+]
+
+/** Shadow cast on the grass directly under the porch. */
+export const PORCH_GROUND_SHADOW: Poly = [
+  [BALCONY.x, GROUND_Y],
+  [HOUSE.x, GROUND_Y],
+  [HOUSE.x, GROUND_Y + 34],
+  [BALCONY.x + 14, GROUND_Y + 34],
+]
+
 /** The strip of yard under the balcony. Schach dropped here is not under open sky. */
 export const BALCONY_SHADOW = {
-  x: BALCONY.x,
-  y: BALCONY.y + BALCONY.h,
-  w: BALCONY.w,
-  h: GROUND_Y - (BALCONY.y + BALCONY.h),
+  x: NEAR.right - 4,
+  y: BALCONY.y,
+  w: HOUSE.x - (NEAR.right - 4),
+  h: GROUND_Y - BALCONY.y,
 }
 
 // ---------------------------------------------------------------- yard objects

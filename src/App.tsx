@@ -32,10 +32,12 @@ export default function App() {
   const [walls, setWalls] = useState<(string | null)[]>(() => WALL_SLOTS.map(() => null))
   const [roof, setRoof] = useState<(string | null)[]>(() => ROOF_SECTIONS.map(() => null))
   const [burst, setBurst] = useState<Burst | null>(null)
+  const [porchFlash, setPorchFlash] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
 
   const stageRef = useRef<HTMLDivElement>(null)
   const burstTimer = useRef<number | null>(null)
+  const porchTimer = useRef<number | null>(null)
   const winSoundPlayed = useRef(false)
 
   const placedIds = new Set([...walls, ...roof].filter((id): id is string => id !== null))
@@ -108,9 +110,12 @@ export default function App() {
     }
 
     // Valid schach, but in the balcony's shade. Location rule, not object rule.
-    if (underBalcony) {
+    if (underBalcony && item.role === 'schach') {
       sfx.wrong()
       flash(x, y, 'bad')
+      if (porchTimer.current) window.clearTimeout(porchTimer.current)
+      setPorchFlash(true)
+      porchTimer.current = window.setTimeout(() => setPorchFlash(false), 1100)
       return
     }
 
@@ -158,6 +163,7 @@ export default function App() {
     setWalls(WALL_SLOTS.map(() => null))
     setRoof(ROOF_SECTIONS.map(() => null))
     setBurst(null)
+    setPorchFlash(false)
     winSoundPlayed.current = false
   }
 
@@ -168,7 +174,7 @@ export default function App() {
         className="absolute left-1/2 top-1/2 overflow-hidden rounded-[28px] shadow-[0_30px_80px_rgba(0,0,0,.55)]"
         style={{ width: STAGE.w, height: STAGE.h, transform: `translate(-50%, -50%) scale(${scale})` }}
       >
-        <SukkahScene walls={walls} roof={roof} won={won} />
+        <SukkahScene walls={walls} roof={roof} won={won} porchFlash={porchFlash} />
 
         {/* yard objects */}
         {ITEMS.map((item, i) => (

@@ -115,6 +115,20 @@ export function SurfaceDefs() {
         <stop offset="0%" stopColor="#123018" stopOpacity="0.35" />
         <stop offset="100%" stopColor="#123018" stopOpacity="0" />
       </radialGradient>
+
+      {/* Deep shade cast downward beneath the porch ceiling */}
+      <linearGradient id="porchShadeColumn" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#0f1e36" stopOpacity="0.52" />
+        <stop offset="45%" stopColor="#0f1e36" stopOpacity="0.28" />
+        <stop offset="100%" stopColor="#0f1e36" stopOpacity="0.42" />
+      </linearGradient>
+
+      {/* Warm sunbeams streaming from the sun onto the open-sky sukkah roof */}
+      <linearGradient id="sunBeam" x1="0" y1="0" x2="0.4" y2="1">
+        <stop offset="0%" stopColor="#fff8b8" stopOpacity="0.38" />
+        <stop offset="65%" stopColor="#fff8b8" stopOpacity="0.12" />
+        <stop offset="100%" stopColor="#fff8b8" stopOpacity="0" />
+      </linearGradient>
     </defs>
   )
 }
