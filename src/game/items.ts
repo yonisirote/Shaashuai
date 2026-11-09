@@ -1,13 +1,18 @@
 /**
  * The yard objects.
  *
- * The game is deliberately wordless: the child learns from the shape of the
+ * The game is completely wordless: the child learns from the shape of the
  * object, the sound, the green check and the red X. `label` exists only as the
- * accessible name (title / aria-label), never as visible text.
+ * accessible name (aria-label), never as visible text.
  *
- * The roster is short and blunt. A child has to recognise every object in one
- * glance at ~130px, so each item is a single familiar thing: a branch, a rock,
- * a metal sheet, a box.
+ * Every object has a distinct silhouette and colour family so a 6-year-old can
+ * tell them apart at a glance:
+ * - Grows from the ground (kosher schach): palm frond, bamboo poles, pine
+ *   branch with pinecones, cut tree log with leaves.
+ * - Solid wall materials (kosher walls): wooden wall panel, grey stone blocks,
+ *   red clay bricks.
+ * - Obvious non-kosher items: steel I-beam & pipe, metal bucket, open
+ *   cardboard box.
  */
 
 export type Role = 'wall' | 'schach'
@@ -22,14 +27,14 @@ export interface Item {
 
 export const ITEMS: Item[] = [
   { id: 'palm', label: 'Palm branch', role: 'schach', valid: true },
-  { id: 'wood-panels', label: 'Wooden panels', role: 'wall', valid: true },
+  { id: 'wood-panels', label: 'Wooden wall panel', role: 'wall', valid: true },
   { id: 'bamboo', label: 'Bamboo poles', role: 'schach', valid: true },
-  { id: 'tarp', label: 'Plastic tarp', role: 'schach', valid: false },
-  { id: 'pine', label: 'Pine branches', role: 'schach', valid: true },
-  { id: 'log', label: 'Wood log', role: 'schach', valid: true },
+  { id: 'metal', label: 'Steel beam and pipe', role: 'schach', valid: false },
+  { id: 'pine', label: 'Pine branch with pinecones', role: 'schach', valid: true },
+  { id: 'log', label: 'Cut tree log', role: 'schach', valid: true },
   { id: 'stone', label: 'Stone blocks', role: 'wall', valid: true },
-  { id: 'metal', label: 'Metal sheet', role: 'wall', valid: true },
-  { id: 'board', label: 'Wide board', role: 'schach', valid: false },
+  { id: 'bricks', label: 'Red clay bricks', role: 'wall', valid: true },
+  { id: 'bucket', label: 'Metal bucket', role: 'schach', valid: false },
   { id: 'box', label: 'Cardboard box', role: 'wall', valid: false },
 ]
 

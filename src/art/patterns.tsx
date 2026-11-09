@@ -28,11 +28,13 @@ export function SurfaceDefs() {
         <rect x="23.5" y="9.5" width="13" height="6.5" rx="1.5" fill="#b5bdc6" />
       </pattern>
 
-      <pattern id="wall-metal" width="18" height="26" patternUnits="userSpaceOnUse">
-        <rect width="18" height="26" fill="#a9b7c5" />
-        <rect x="1" width="6" height="26" fill="#d3dde7" />
-        <rect x="7" width="4" height="26" fill="#8d9daf" />
-        <rect x="11" width="5" height="26" fill="#bcc9d5" />
+      <pattern id="wall-bricks" width="28" height="16" patternUnits="userSpaceOnUse">
+        <rect width="28" height="16" fill="#d9cfc2" />
+        <rect x="1" y="1" width="12" height="6" rx="1" fill="#c85a3c" />
+        <rect x="15" y="1" width="12" height="6" rx="1" fill="#b84c30" />
+        <rect x="-6" y="9" width="12" height="6" rx="1" fill="#b84c30" />
+        <rect x="8" y="9" width="12" height="6" rx="1" fill="#cf6446" />
+        <rect x="22" y="9" width="12" height="6" rx="1" fill="#c85a3c" />
       </pattern>
 
       {/* ---------------- roof (schach) ---------------- */}

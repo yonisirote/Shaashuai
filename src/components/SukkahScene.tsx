@@ -24,7 +24,7 @@ interface Props {
 const WALL_PATTERN: Record<string, string> = {
   'wood-panels': 'url(#wall-wood-panels)',
   stone: 'url(#wall-stone)',
-  metal: 'url(#wall-metal)',
+  bricks: 'url(#wall-bricks)',
 }
 
 const ROOF_PATTERN: Record<string, string> = {

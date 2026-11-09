@@ -24,8 +24,8 @@ npm run dev        # http://localhost:5173
 | `src/game/items.ts` | Every yard object: accessible name, role, kosher or not. **This is the content.** |
 | `src/game/layout.ts` | Scene geometry in a fixed 1200×760 coordinate space: wall and roof slots, house, balcony, where objects start. |
 | `src/components/SukkahScene.tsx` | The drawing: sky, hedge, house, balcony, sukkah frame, filled walls and schach, night mode. |
-| `src/art/ItemArt.tsx` | The ten hand-drawn SVG objects (one switch, 112×84 viewBox, drawn to be recognisable at about 120px wide). |
-| `src/art/patterns.tsx` | SVG patterns for placed materials (wood, stone, metal, palm, bamboo, pine, log) and scenery gradients. |
+| `src/art/ItemArt.tsx` | The ten hand-drawn SVG objects (one switch, 112×84 viewBox, 3D-shaded to read clearly at game size). |
+| `src/art/patterns.tsx` | SVG patterns for placed materials (wood, stone, bricks, palm, bamboo, pine, log) and scenery gradients. |
 | `src/components/YardItem.tsx` | One draggable object (pointer events, works on mouse, pen and touch). |
 | `src/App.tsx` | Game state, hit-testing on drop, feedback banner, HUD, celebration. |
 | `src/lib/sound.ts` | Synthesised WebAudio sound effects — no audio files. |
@@ -70,7 +70,5 @@ Every `role` and `valid` flag in `src/game/items.ts` should be checked by a rav
 before this goes anywhere public, in particular:
 
 - minimum wall count and how the slot count implies it
-- whether a metal sheet is the right example of a kosher wall
 - whether a whole log is the right example of kosher schach
-- boards wider than 4 tefachim as schach
 - whether a balcony may overhang part of the sukkah
