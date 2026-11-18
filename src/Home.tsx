@@ -8,7 +8,7 @@ export default function Home() {
         <header className="flex items-center gap-4">
           <span className="text-5xl">☀️</span>
           <h1 lang="he" dir="rtl" className="font-[Heebo] text-6xl font-extrabold tracking-tight text-white [text-shadow:0_4px_0_#3a6f8f]">
-            שַׁעֲשׁוּעִי
+            שַׁעֲשֻׁעָי
           </h1>
         </header>
 
