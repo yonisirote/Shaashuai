@@ -216,6 +216,11 @@ export function CloseupScene(props: Props) {
             <stop offset="55%" stopColor="#ffca6b" stopOpacity="0.45" />
             <stop offset="100%" stopColor="#ffca6b" stopOpacity="0" />
           </radialGradient>
+          <linearGradient id="hk-doorGlow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#ffe9b0" />
+            <stop offset="55%" stopColor="#f6c877" />
+            <stop offset="100%" stopColor="#d99a4e" />
+          </linearGradient>
         </defs>
 
         {/* the room wall behind */}
@@ -224,18 +229,36 @@ export function CloseupScene(props: Props) {
         {/* the opening we chose, full frame */}
         {spot === 'door' ? (
           <g>
-            <rect x={128} y={-10} width={944} height={SILL_Y + 10} rx={6} fill="#a9713c" stroke={WOOD_DARK} strokeWidth={3} />
-            {/* the mezuzah, high on the left-hand post as we face the door —
-                the right of those walking in. The menorah stands opposite it */}
-            <g data-mezuzah transform="rotate(-12 138 228)">
-              <rect x={128} y={200} width={19} height={56} rx={5} fill="#3d2c1c" stroke="#241708" strokeWidth={2.4} />
-              <rect x={133} y={208} width={9} height={40} rx={4} fill="#5a4228" />
+            {/* we are out on the walkway: the street behind the menorah, the
+                house front and its open, glowing door to the right */}
+            <StreetView x={0} y={0} w={880} h={700} night={false} door warmSpill={false} people="none" seed={3} />
+            {/* the house front, right of the menorah */}
+            <rect x={880} y={0} width={320} height={760} fill="#e7d2ac" />
+            <rect x={880} y={0} width={320} height={12} fill="#c9ae86" />
+            {/* the open door: warm interior light behind the reveal */}
+            <rect x={920} y={140} width={230} height={620} fill="#6b4a2a" />
+            <rect x={926} y={146} width={218} height={614} fill="url(#hk-doorGlow)" />
+            {/* lintel and posts */}
+            <rect x={880} y={108} width={320} height={34} rx={4} fill="#a9713c" stroke={WOOD_DARK} strokeWidth={2.5} />
+            <rect x={880} y={140} width={40} height={620} fill="#a9713c" stroke={WOOD_DARK} strokeWidth={2.5} />
+            <rect x={1150} y={140} width={50} height={620} fill="#a9713c" stroke={WOOD_DARK} strokeWidth={2.5} />
+            {/* the mezuzah, high on the far post — the right of those walking in */}
+            <g data-mezuzah transform="rotate(-12 1175 235)">
+              <rect x={1166} y={208} width={18} height={54} rx={4.5} fill="#3d2c1c" stroke="#241708" strokeWidth={2.2} />
+              <rect x={1171} y={216} width={8} height={38} rx={3.5} fill="#5a4228" />
             </g>
-            {/* the street runs all the way down past the frame: we are outside */}
-            <StreetView x={144} y={6} w={912} h={754} night={false} door={false} warmSpill={false} people="none" seed={3} />
-            {/* the door's threshold band, at the door plane, behind the menorah */}
-            <rect x={128} y={700} width={944} height={17} fill="#8f6a3d" stroke={WOOD_DARK} strokeWidth={2} />
-            <rect x={128} y={700} width={944} height={7} fill="#c49a63" />
+            {/* the near walkway the camera stands on */}
+            <rect x={0} y={700} width={1200} height={60} fill="#b8c3d9" />
+            <rect x={0} y={700} width={1200} height={5} fill="#cdd6e4" />
+            <g stroke="#93a0b8" strokeWidth={2.5} opacity=".8">
+              <line x1={150} y1={700} x2={30} y2={760} />
+              <line x1={420} y1={700} x2={385} y2={760} />
+              <line x1={690} y1={700} x2={725} y2={760} />
+              <line x1={960} y1={700} x2={1090} y2={760} />
+            </g>
+            {/* the threshold where the door meets the walkway, light spilling out */}
+            <rect x={880} y={742} width={320} height={18} rx={3} fill="#8f6a3d" stroke={WOOD_DARK} strokeWidth={2} />
+            <ellipse cx={1015} cy={738} rx={150} ry={20} fill="url(#hk-warmSpill)" opacity=".55" />
           </g>
         ) : (
           <g>
@@ -268,21 +291,25 @@ export function CloseupScene(props: Props) {
           </g>
         )}
 
-        {/* the stool up close, standing on the walkway in the foreground:
+        {/* the stool up close, standing on the near walkway in the foreground:
             the menorah stands on it, outdoors */}
         {spot === 'door' && (
           <g data-stool>
-            <ellipse cx={600} cy={757} rx={210} ry={9} fill="rgba(0,0,0,.22)" />
-            <rect x={470} y={752} width={30} height={14} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={2} />
-            <rect x={700} y={752} width={30} height={14} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={2} />
-            <rect x={420} y={740} width={360} height={12} rx={4} fill="#c49a63" stroke={WOOD_DARK} strokeWidth={2.5} />
-            <rect x={420} y={752} width={360} height={8} fill="#8f6a3d" />
-            <ellipse cx={600} cy={748} rx={70} ry={4} fill="rgba(0,0,0,.2)" />
+            <ellipse cx={600} cy={754} rx={200} ry={9} fill="rgba(0,0,0,.22)" />
+            <rect x={470} y={712} width={32} height={30} rx={3} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={2} />
+            <rect x={698} y={712} width={32} height={30} rx={3} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={2} />
+            <rect x={430} y={739} width={340} height={12} rx={4} fill="#c49a63" stroke={WOOD_DARK} strokeWidth={2.5} />
+            <rect x={430} y={751} width={340} height={8} fill="#8f6a3d" />
+            <ellipse cx={600} cy={747} rx={80} ry={4} fill="rgba(0,0,0,.18)" />
           </g>
         )}
 
-        {/* soft warm room light so the menorah reads against the dusk */}
-        <ellipse cx={600} cy={560} rx={480} ry={260} fill="url(#hk-warmSpill)" opacity=".16" />
+        {/* soft warm room light so the menorah reads against the dusk — at
+            the window. Out by the door, the street's own light does the job
+            and the warm tint only muddied the gold on gold */}
+        {spot !== 'door' && (
+          <ellipse cx={600} cy={560} rx={480} ry={260} fill="url(#hk-warmSpill)" opacity=".16" />
+        )}
 
         {/* the candle box sits on the ledge: an endless supply of each colour */}
         <g>

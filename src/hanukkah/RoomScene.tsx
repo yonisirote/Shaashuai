@@ -253,7 +253,7 @@ export function StreetView({ x, y, w, h, night, door, warmSpill, people, seed, s
   stool?: boolean
 }) {
   const horizon = y + h * 0.56
-  const walkTop = y + h * (door ? 0.5 : 0.62)
+  const walkTop = y + h * 0.62
   const lampX = x + w * (door ? 0.24 : 0.72)
   const lampTop = y + h * 0.16
 
