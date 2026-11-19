@@ -269,10 +269,11 @@ export default function HanukkahGame() {
     // Dropped nowhere near the shamash: the match just goes back.
   }
 
-  /** The lit shamash candle itself touched down near a wick.
-   *  The child aims the *flame* — which rides ~65 units above the pointer —
-   *  so the flame position is tested first, the pointer as a fallback. */
-  function onShamashDrop(clientX: number, clientY: number) {
+  /** The lit shamash candle's flame merely has to TOUCH the next wick —
+   *  no letting go. Called on every move while it is carried. The flame
+   *  rides ~65 units above the pointer, so the flame position is tested
+   *  first, the pointer as a fallback. */
+  function onShamashTouch(clientX: number, clientY: number) {
     if (phase !== 'closeup' || subPhase !== 'light' || !shamashLit || allLit) return
     const p = toStage(clientX, clientY)
     if (!p) return
@@ -292,9 +293,12 @@ export default function HanukkahGame() {
     if (target === null || best > WICK.r * WICK.r) return // just carrying it around
 
     if (target !== nextWick) {
-      // Right wick, wrong night-position: it only puffs.
-      sfx.hint()
-      pushPuff(target)
+      // Right wick, wrong order: it only puffs — once, so a sweep across
+      // the row does not spam.
+      if (!puff || puff.cup !== target || Date.now() - puff.id > 700) {
+        sfx.hint()
+        pushPuff(target)
+      }
       return
     }
 
@@ -411,7 +415,7 @@ export default function HanukkahGame() {
             onMatchPickup={() => sfx.matchStrike()}
             onMatchDrop={onMatchDrop}
             onShamashGrab={() => sfx.pick()}
-            onShamashDrop={onShamashDrop}
+            onShamashTouch={onShamashTouch}
           />
         )}
 

@@ -15,7 +15,7 @@
  * trick the sukkah game uses for its objects.
  */
 
-import { useState, type RefObject } from 'react'
+import { useRef, useState, type RefObject } from 'react'
 import { CANDLE_COLORS, CUP_X, SHAMASH_X, STAGE, TRAY, type Spot } from './layout'
 import { Candle, Flame, MenorahArt } from './MenorahArt'
 import { StreetView } from './RoomScene'
@@ -45,15 +45,22 @@ interface Props {
   onMatchPickup: () => void
   onMatchDrop: (clientX: number, clientY: number) => void
   onShamashGrab: () => void
-  onShamashDrop: (clientX: number, clientY: number) => void
+  /** The flame's position while the shamash is carried: a mere touch lights
+   *  the next wick — there is no letting go. */
+  onShamashTouch: (clientX: number, clientY: number) => void
 }
 
 export function CloseupScene(props: Props) {
   const {
     spot, subPhase, branchColors, shamashColor, litBranch, shamashLit,
     reject, puff, nextWick, stageRef,
-    onTrayGrab, onCupGrab, onCandleDrop, onMatchPickup, onMatchDrop, onShamashGrab, onShamashDrop,
+    onTrayGrab, onCupGrab, onCandleDrop, onMatchPickup, onMatchDrop, onShamashGrab, onShamashTouch,
   } = props
+
+  /** The touch handler reads live lighting state, so the drag listener must
+   *  always call the latest one, not the one captured when grabbed. */
+  const onShamashTouchRef = useRef(onShamashTouch)
+  onShamashTouchRef.current = onShamashTouch
 
   /** A candle in the child's hand (from the tray or lifted off the menorah). */
   const [dragCandle, setDragCandle] = useState<{ x: number; y: number; color: string } | null>(null)
@@ -74,6 +81,7 @@ export function CloseupScene(props: Props) {
     begin: () => void,
     follow: (p: { x: number; y: number }) => void,
     end: (clientX: number, clientY: number) => void,
+    touch?: (clientX: number, clientY: number) => void,
   ) {
     e.preventDefault()
     const p = toStage(e.clientX, e.clientY)
@@ -83,6 +91,7 @@ export function CloseupScene(props: Props) {
     const move = (ev: PointerEvent) => {
       const q = toStage(ev.clientX, ev.clientY)
       if (q) follow(q)
+      if (touch) touch(ev.clientX, ev.clientY)
     }
     const finish = (ev: PointerEvent) => {
       cleanup()
@@ -128,7 +137,14 @@ export function CloseupScene(props: Props) {
   }
 
   function grabShamash(e: React.PointerEvent<HTMLDivElement>) {
-    startDrag(e, onShamashGrab, setDragShamash, onShamashDrop)
+    // Lighting happens on touch, not on release: end is a no-op.
+    startDrag(
+      e,
+      onShamashGrab,
+      setDragShamash,
+      () => {},
+      (cx, cy) => onShamashTouchRef.current(cx, cy),
+    )
   }
 
   function grabMatch(e: React.PointerEvent<HTMLDivElement>) {
@@ -241,20 +257,23 @@ export function CloseupScene(props: Props) {
         )}
 
         {/* the menorah. While the shamash itself is being carried, its cup
-            shows empty — the child is holding the lit candle. */}
+            shows empty — the child is holding the lit candle. Once the last
+            candle catches and the night melts down, the shamash is home
+            again for the burn. */}
         <MenorahArt
           cx={SHAMASH_X}
           baseY={SILL_Y}
           s={1}
           branch={branchColors}
-          shamash={dragShamash ? null : shamashColor}
+          shamash={dragShamash && !burning ? null : shamashColor}
           litBranch={litBranch}
           shamashLit={shamashLit}
           burning={burning}
         />
 
-        {/* the ember on the wick that may catch next */}
-        {nextWick !== null && lightPhase && shamashLit && !dragShamash && (
+        {/* the ember on the wick that may catch next — it stays lit while the
+            shamash is carried, because it is the target */}
+        {nextWick !== null && lightPhase && shamashLit && (
           <g className="hk-ember">
             <circle cx={CUP_X[nextWick]} cy={462} r={12} fill="url(#hk-lampGlow)" />
             <circle cx={CUP_X[nextWick]} cy={462} r={4.5} fill="#ff9d2e" />
@@ -300,8 +319,9 @@ export function CloseupScene(props: Props) {
 
         {/* the lit shamash itself, carried to each wick. It tips at an angle
             while lighting: the pivot is the flame, so the fire stays on the
-            wick and the candle leans back toward the menorah. */}
-        {dragShamash && (
+            wick and the candle leans back toward the menorah. Once the last
+            candle catches it is no longer in the child's hand. */}
+        {dragShamash && !burning && (
           <g style={{ filter: 'drop-shadow(0 16px 12px rgba(0,0,0,.35))' }}>
             {(() => {
               const tilt = Math.max(-22, Math.min(22, (dragShamash.x - SHAMASH_X) / 7))
