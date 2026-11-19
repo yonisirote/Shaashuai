@@ -2,20 +2,22 @@
  * The zoomed-in spot: the chosen window or doorway blown up full-frame, the
  * big menorah on the ledge, and the candle ritual.
  *
- * Three interactions, all wordless:
- *  - tap a colour in the tray, tap a cup. Wrong cups shake the candle off;
- *    there is nothing drawn to give the right cups away.
+ * Every interaction carries the real thing — nothing is tapped into place
+ * and no flame travels alone:
+ *  - drag a whole candle out of the box into a holder. Wrong cups shake the
+ *    candle off; nothing marks the right ones, that is the puzzle.
  *  - drag the match to the shamash. It flares when picked up.
- *  - then drag the shamash's flame to each candle, left to right. The next
- *    wick holds a faint ember; a wrong wick only puffs smoke.
+ *  - then lift the lit shamash candle itself and touch its flame to each
+ *    candle, left to right. The next wick holds a faint ember; a wrong wick
+ *    only puffs smoke.
  *
- * All tap and drag targets are generous HTML zones floating over the SVG art,
- * the same trick the sukkah game uses for its objects.
+ * All drag zones are generous HTML areas floating over the SVG art, the same
+ * trick the sukkah game uses for its objects.
  */
 
 import { useState, type RefObject } from 'react'
 import { CANDLE_COLORS, CUP_X, SHAMASH_X, STAGE, TRAY, type Spot } from './layout'
-import { Flame, MenorahArt } from './MenorahArt'
+import { Candle, Flame, MenorahArt } from './MenorahArt'
 import { StreetView } from './RoomScene'
 
 const WOOD_DARK = '#6b4a2a'
@@ -28,7 +30,6 @@ interface Props {
   shamashColor: string | null
   litBranch: boolean[]
   shamashLit: boolean
-  selectedColor: string | null
   /** A rejected seating: the ghost candle shakes at this cup. */
   reject: { cup: number; id: number } | null
   /** A wrong wick: smoke puffs here. */
@@ -36,24 +37,29 @@ interface Props {
   /** The wick that may catch next, or null when it is match time / done. */
   nextWick: number | null
   stageRef: RefObject<HTMLDivElement | null>
-  onPickColor: (hex: string) => void
-  /** cup: 0-7 branches, 8 shamash. */
-  onCupTap: (cup: number) => void
+  onTrayGrab: () => void
+  /** Lifting a candle out of its cup: the parent unseats it immediately. */
+  onCupGrab: (cup: number) => void
+  /** A carried candle released: the parent hit-tests the cups. */
+  onCandleDrop: (color: string, clientX: number, clientY: number) => void
   onMatchPickup: () => void
   onMatchDrop: (clientX: number, clientY: number) => void
-  onFlamePickup: () => void
-  onFlameDrop: (clientX: number, clientY: number) => void
+  onShamashGrab: () => void
+  onShamashDrop: (clientX: number, clientY: number) => void
 }
 
 export function CloseupScene(props: Props) {
   const {
     spot, subPhase, branchColors, shamashColor, litBranch, shamashLit,
-    selectedColor, reject, puff, nextWick, stageRef,
-    onPickColor, onCupTap, onMatchPickup, onMatchDrop, onFlamePickup, onFlameDrop,
+    reject, puff, nextWick, stageRef,
+    onTrayGrab, onCupGrab, onCandleDrop, onMatchPickup, onMatchDrop, onShamashGrab, onShamashDrop,
   } = props
 
+  /** A candle in the child's hand (from the tray or lifted off the menorah). */
+  const [dragCandle, setDragCandle] = useState<{ x: number; y: number; color: string } | null>(null)
   const [dragMatch, setDragMatch] = useState<{ x: number; y: number } | null>(null)
-  const [dragFlame, setDragFlame] = useState<{ x: number; y: number } | null>(null)
+  /** The lit shamash, carried flame-and-all to the other candles. */
+  const [dragShamash, setDragShamash] = useState<{ x: number; y: number } | null>(null)
 
   const toStage = (clientX: number, clientY: number) => {
     const rect = stageRef.current?.getBoundingClientRect()
@@ -63,34 +69,70 @@ export function CloseupScene(props: Props) {
   }
 
   /** Window listeners like YardItem: works with mouse, pen and touch. */
-  function startDrag(kind: 'match' | 'flame', e: React.PointerEvent) {
+  function startDrag(
+    e: React.PointerEvent,
+    begin: () => void,
+    follow: (p: { x: number; y: number }) => void,
+    end: (clientX: number, clientY: number) => void,
+  ) {
     e.preventDefault()
-    const setPos = kind === 'match' ? setDragMatch : setDragFlame
+    const p = toStage(e.clientX, e.clientY)
+    if (p) follow(p)
+    begin()
+
     const move = (ev: PointerEvent) => {
-      const p = toStage(ev.clientX, ev.clientY)
-      if (p) setPos(p)
+      const q = toStage(ev.clientX, ev.clientY)
+      if (q) follow(q)
     }
     const finish = (ev: PointerEvent) => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', finish)
-      window.removeEventListener('pointercancel', cancel)
-      setPos(null)
-      if (kind === 'match') onMatchDrop(ev.clientX, ev.clientY)
-      else onFlameDrop(ev.clientX, ev.clientY)
+      cleanup()
+      setDragCandle(null)
+      setDragMatch(null)
+      setDragShamash(null)
+      end(ev.clientX, ev.clientY)
     }
     const cancel = () => {
+      cleanup()
+      setDragCandle(null)
+      setDragMatch(null)
+      setDragShamash(null)
+    }
+    const cleanup = () => {
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', finish)
       window.removeEventListener('pointercancel', cancel)
-      setPos(null)
     }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', finish)
     window.addEventListener('pointercancel', cancel)
-    const p = toStage(e.clientX, e.clientY)
-    if (p) setPos(p)
-    if (kind === 'match') onMatchPickup()
-    else onFlamePickup()
+  }
+
+  function grabTrayCandle(e: React.PointerEvent<HTMLDivElement>, color: string) {
+    startDrag(
+      e,
+      onTrayGrab,
+      (p) => setDragCandle({ ...p, color }),
+      (cx, cy) => onCandleDrop(color, cx, cy),
+    )
+  }
+
+  function grabSeatedCandle(e: React.PointerEvent<HTMLDivElement>, cup: number) {
+    const color = cup === 8 ? shamashColor : branchColors[cup]
+    if (!color) return
+    startDrag(
+      e,
+      () => onCupGrab(cup),
+      (p) => setDragCandle({ ...p, color }),
+      (cx, cy) => onCandleDrop(color, cx, cy),
+    )
+  }
+
+  function grabShamash(e: React.PointerEvent<HTMLDivElement>) {
+    startDrag(e, onShamashGrab, setDragShamash, onShamashDrop)
+  }
+
+  function grabMatch(e: React.PointerEvent<HTMLDivElement>) {
+    startDrag(e, onMatchPickup, setDragMatch, onMatchDrop)
   }
 
   const candlePhase = subPhase === 'candles'
@@ -166,19 +208,17 @@ export function CloseupScene(props: Props) {
         {/* soft warm room light so the menorah reads against the dusk */}
         <ellipse cx={600} cy={560} rx={480} ry={260} fill="url(#hk-warmSpill)" opacity=".16" />
 
-        {/* the candle tray sits on the ledge */}
+        {/* the candle box sits on the ledge: an endless supply of each colour */}
         <g>
           <rect x={TRAY.x - 6} y={700} width={CANDLE_COLORS.length * 31 + 14} height={38} rx={8} fill="#a9713c" stroke={WOOD_DARK} strokeWidth={2.5} />
           <rect x={TRAY.x - 6} y={700} width={CANDLE_COLORS.length * 31 + 14} height={8} rx={4} fill="#c49a63" opacity=".8" />
           {CANDLE_COLORS.map((c, i) => {
             const x = TRAY.x + 6 + i * 31
-            const isSel = selectedColor === c.hex
             return (
-              <g key={c.id} style={{ transform: isSel ? 'translateY(-12px)' : 'none', transition: 'transform .18s ease' }}>
+              <g key={c.id}>
                 <rect x={x} y={662} width={20} height={44} rx={7} fill={c.hex} stroke="rgba(0,0,0,.2)" strokeWidth={1.4} />
                 <rect x={x + 3.5} y={668} width={5} height={32} rx={2.5} fill="rgba(255,255,255,.4)" />
                 <line x1={x + 10} y1={662} x2={x + 10} y2={654} stroke="#3a2a1d" strokeWidth={2.4} strokeLinecap="round" />
-                {isSel && <ellipse cx={x + 10} cy={714} rx={13} ry={3.5} fill="rgba(0,0,0,.22)" />}
               </g>
             )
           })}
@@ -191,7 +231,7 @@ export function CloseupScene(props: Props) {
             <rect x={976} y={656} width={152} height={46} rx={7} fill="#b8703f" stroke={WOOD_DARK} strokeWidth={2.5} />
             <rect x={990} y={668} width={124} height={22} rx={5} fill="#d98a55" stroke={WOOD_DARK} strokeWidth={1.8} />
             {!dragMatch && (
-              <g style={{ cursor: 'grab' }}>
+              <g>
                 <line x1={1016} y1={676} x2={1082} y2={622} stroke="#c49a63" strokeWidth={7} strokeLinecap="round" />
                 <line x1={1016} y1={676} x2={1082} y2={622} stroke="#8f5a2d" strokeWidth={2.4} strokeLinecap="round" />
                 <circle cx={1085} cy={619} r={8} fill="#d94f3d" stroke="#8f2d38" strokeWidth={2} />
@@ -200,20 +240,21 @@ export function CloseupScene(props: Props) {
           </g>
         )}
 
-        {/* the menorah */}
+        {/* the menorah. While the shamash itself is being carried, its cup
+            shows empty — the child is holding the lit candle. */}
         <MenorahArt
           cx={SHAMASH_X}
           baseY={SILL_Y}
           s={1}
           branch={branchColors}
-          shamash={shamashColor}
+          shamash={dragShamash ? null : shamashColor}
           litBranch={litBranch}
           shamashLit={shamashLit}
           burning={burning}
         />
 
         {/* the ember on the wick that may catch next */}
-        {nextWick !== null && lightPhase && shamashLit && (
+        {nextWick !== null && lightPhase && shamashLit && !dragShamash && (
           <g className="hk-ember">
             <circle cx={CUP_X[nextWick]} cy={462} r={12} fill="url(#hk-lampGlow)" />
             <circle cx={CUP_X[nextWick]} cy={462} r={4.5} fill="#ff9d2e" />
@@ -231,12 +272,19 @@ export function CloseupScene(props: Props) {
           </g>
         )}
 
-        {/* smoke where a flame touched the wrong wick */}
+        {/* smoke where the shamash touched the wrong wick */}
         {puff && (
           <g key={`puff-${puff.id}`} className="hk-puff">
             <circle cx={CUP_X[puff.cup]} cy={470} r={7} fill="#c3c9d4" opacity=".85" />
             <circle cx={CUP_X[puff.cup] - 8} cy={478} r={5} fill="#c3c9d4" opacity=".7" />
             <circle cx={CUP_X[puff.cup] + 8} cy={476} r={4} fill="#c3c9d4" opacity=".7" />
+          </g>
+        )}
+
+        {/* a whole candle, carried from the box or lifted off the menorah */}
+        {dragCandle && (
+          <g style={{ filter: 'drop-shadow(0 16px 12px rgba(0,0,0,.35))' }}>
+            <Candle x={dragCandle.x} baseY={dragCandle.y + 44} h={88} color={dragCandle.color} burning={false} />
           </g>
         )}
 
@@ -250,51 +298,48 @@ export function CloseupScene(props: Props) {
           </g>
         )}
 
-        {/* the shamash flame, carried to a wick */}
-        {dragFlame && (
-          <g>
-            <Flame x={dragFlame.x} y={dragFlame.y} delay={0} />
+        {/* the lit shamash itself, carried to each wick */}
+        {dragShamash && (
+          <g style={{ filter: 'drop-shadow(0 16px 12px rgba(0,0,0,.35))' }}>
+            <Candle x={dragShamash.x} baseY={dragShamash.y + 56} h={112} color={shamashColor ?? '#f5c542'} burning={false} />
+            <Flame x={dragShamash.x} y={dragShamash.y + 56 - 121} delay={0} />
           </g>
         )}
       </svg>
 
-      {/* ---------------- tap and drag zones (HTML, generous) ---------------- */}
+      {/* ---------------- drag zones (HTML, generous) ---------------- */}
       {candlePhase && (
         <>
-          {/* tray colours */}
+          {/* candles in the box */}
           {CANDLE_COLORS.map((c, i) => (
-            <button
+            <div
               key={c.id}
               aria-label={c.label}
-              onClick={() => onPickColor(c.hex)}
+              onPointerDown={(e) => grabTrayCandle(e, c.hex)}
               className="absolute touch-none rounded-xl"
-              style={{
-                left: TRAY.x + i * 31,
-                top: 636,
-                width: 26,
-                height: 70,
-                cursor: 'pointer',
-                outline: selectedColor === c.hex ? '3px solid #f6d778' : 'none',
-                outlineOffset: 3,
-              }}
+              style={{ left: TRAY.x + i * 31, top: 626, width: 26, height: 82, cursor: 'grab' }}
             />
           ))}
-          {/* the nine cups */}
-          {CUP_X.map((x, i) => (
-            <button
-              key={i}
-              aria-label={branchColors[i] ? `Remove candle ${i + 1}` : 'Candle holder'}
-              onClick={() => onCupTap(i)}
+          {/* candles already seated, ready to be lifted out again */}
+          {CUP_X.map((x, i) =>
+            branchColors[i] ? (
+              <div
+                key={i}
+                aria-label={`Candle ${i + 1}`}
+                onPointerDown={(e) => grabSeatedCandle(e, i)}
+                className="absolute touch-none rounded-lg"
+                style={{ left: x - 30, top: 462, width: 60, height: 136, cursor: 'grab' }}
+              />
+            ) : null,
+          )}
+          {shamashColor && (
+            <div
+              aria-label="Shamash candle"
+              onPointerDown={(e) => grabSeatedCandle(e, 8)}
               className="absolute touch-none rounded-lg"
-              style={{ left: x - 30, top: 470, width: 60, height: 128, cursor: 'pointer' }}
+              style={{ left: SHAMASH_X - 44, top: 292, width: 88, height: 196, cursor: 'grab' }}
             />
-          ))}
-          <button
-            aria-label="Shamash holder"
-            onClick={() => onCupTap(8)}
-            className="absolute touch-none rounded-lg"
-            style={{ left: SHAMASH_X - 44, top: 296, width: 88, height: 190, cursor: 'pointer' }}
-          />
+          )}
         </>
       )}
 
@@ -302,19 +347,19 @@ export function CloseupScene(props: Props) {
       {lightPhase && !shamashLit && (
         <div
           aria-label="Match"
-          onPointerDown={(e) => startDrag('match', e)}
+          onPointerDown={grabMatch}
           className="absolute touch-none rounded-full"
           style={{ left: 962, top: 588, width: 170, height: 110, cursor: 'grab' }}
         />
       )}
 
-      {/* the shamash's flame, once lit */}
+      {/* the lit shamash candle, once the match has done its job */}
       {lightPhase && shamashLit && nextWick !== null && (
         <div
-          aria-label="Shamash flame"
-          onPointerDown={(e) => startDrag('flame', e)}
-          className="absolute touch-none rounded-full"
-          style={{ left: SHAMASH_X - 64, top: 278, width: 128, height: 128, cursor: 'grab' }}
+          aria-label="Lit shamash candle"
+          onPointerDown={grabShamash}
+          className="absolute touch-none rounded-lg"
+          style={{ left: SHAMASH_X - 48, top: 288, width: 96, height: 200, cursor: 'grab' }}
         />
       )}
     </div>

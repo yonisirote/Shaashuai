@@ -56,7 +56,6 @@ export default function HanukkahGame() {
   const [shamashColor, setShamashColor] = useState<string | null>(null)
   const [litBranch, setLitBranch] = useState<boolean[]>(EMPTY_LIT)
   const [shamashLit, setShamashLit] = useState(false)
-  const [selectedColor, setSelectedColor] = useState<string | null>(null)
   const [reject, setReject] = useState<{ cup: number; id: number } | null>(null)
   const [puff, setPuff] = useState<{ cup: number; id: number } | null>(null)
   const [burst, setBurst] = useState<{ x: number; y: number; kind: 'good' | 'hint'; id: number } | null>(null)
@@ -188,41 +187,74 @@ export default function HanukkahGame() {
     setShamashColor(null)
     setLitBranch(EMPTY_LIT())
     setShamashLit(false)
-    setSelectedColor(null)
     setReject(null)
     setPuff(null)
     if (sequenceTimer.current) window.clearTimeout(sequenceTimer.current)
   }
 
-  function onCupTap(cup: number) {
+  /** Which cup a stage point is over, if any. 8 is the shamash. */
+  function cupAt(p: { x: number; y: number }): number | null {
+    let best: number | null = null
+    let bestDx = Number.POSITIVE_INFINITY
+    if (Math.abs(p.x - SHAMASH_X) < 64 && p.y >= 292 && p.y <= 486) {
+      best = 8
+      bestDx = Math.abs(p.x - SHAMASH_X)
+    }
+    for (let i = 0; i < 8; i++) {
+      const dx = Math.abs(p.x - CUP_X[i])
+      if (dx < 56 && p.y >= 455 && p.y <= 605 && dx < bestDx) {
+        best = i
+        bestDx = dx
+      }
+    }
+    return best
+  }
+
+  /** A whole candle was released: seat it in a cup, or it goes back to the box. */
+  function onCandleDrop(color: string, clientX: number, clientY: number) {
     if (phase !== 'closeup' || subPhase !== 'candles') return
+    const p = toStage(clientX, clientY)
+    if (!p) return
+
+    const cup = cupAt(p)
+    if (cup === null) return // dropped nowhere useful: back to the box, quietly
 
     if (cup === 8) {
       if (shamashColor) {
-        setShamashColor(null)
-        sfx.pick()
-      } else if (selectedColor) {
-        setShamashColor(selectedColor)
-        sfx.candleSeat()
+        sfx.hint()
+        pushReject(8)
+        return
       }
+      setShamashColor(color)
+      sfx.candleSeat()
       return
     }
 
     if (branchColors[cup]) {
-      setBranchColors((prev) => prev.map((v, i) => (i === cup ? null : v)))
-      sfx.pick()
+      sfx.hint()
+      pushReject(cup)
       return
     }
-    if (!selectedColor) return
-
     // Nothing says which cups are for tonight: the candle shakes off the rest.
     if (!nightCups.includes(cup)) {
       sfx.hint()
       pushReject(cup)
       return
     }
-    setBranchColors((prev) => prev.map((v, i) => (i === cup ? selectedColor : v)))
+    setBranchColors((prev) => prev.map((v, i) => (i === cup ? color : v)))
     sfx.candleSeat()
+  }
+
+  function onTrayGrab() {
+    sfx.pick()
+  }
+
+  /** Lifting a seated candle off the menorah: it is in the child's hand now. */
+  function onCupGrab(cup: number) {
+    if (phase !== 'closeup' || subPhase !== 'candles') return
+    sfx.pick()
+    if (cup === 8) setShamashColor(null)
+    else setBranchColors((prev) => prev.map((v, i) => (i === cup ? null : v)))
   }
 
   function onMatchDrop(clientX: number, clientY: number) {
@@ -237,7 +269,8 @@ export default function HanukkahGame() {
     // Dropped nowhere near the shamash: the match just goes back.
   }
 
-  function onFlameDrop(clientX: number, clientY: number) {
+  /** The lit shamash candle itself touched down near a wick. */
+  function onShamashDrop(clientX: number, clientY: number) {
     if (phase !== 'closeup' || subPhase !== 'light' || !shamashLit || allLit) return
     const p = toStage(clientX, clientY)
     if (!p) return
@@ -364,20 +397,17 @@ export default function HanukkahGame() {
             shamashColor={shamashColor}
             litBranch={litBranch}
             shamashLit={shamashLit}
-            selectedColor={selectedColor}
             reject={reject}
             puff={puff}
             nextWick={nextWick}
             stageRef={stageRef}
-            onPickColor={(hex) => {
-              setSelectedColor(hex)
-              sfx.pick()
-            }}
-            onCupTap={onCupTap}
+            onTrayGrab={onTrayGrab}
+            onCupGrab={onCupGrab}
+            onCandleDrop={onCandleDrop}
             onMatchPickup={() => sfx.matchStrike()}
             onMatchDrop={onMatchDrop}
-            onFlamePickup={() => sfx.pick()}
-            onFlameDrop={onFlameDrop}
+            onShamashGrab={() => sfx.pick()}
+            onShamashDrop={onShamashDrop}
           />
         )}
 

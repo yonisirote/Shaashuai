@@ -13,12 +13,13 @@ two windows and an open door show the street, and the menorah has to go where
 the street can see it. Interior spots — the table, the couch, the middle of
 the room — get the amber "not here", never red: the menorah is never the
 wrong object. Once placed, the spot fills the screen and the eight nights
-begin. Each night: pick candle colours, set the candles (the *n* rightmost
-holders on night *n* — nothing marks them, that is the puzzle), strike the
-match on the shamash, then carry its flame left to right. A wrong wick only
-puffs smoke; the next wick holds a faint ember. Night eight lit, the view
-returns to the room: snow, the street in the dark, neighbours stopping at
-the window, and a synthesised Maoz Tzur.
+begin. Each night: drag whole candles out of the box into their holders (the
+*n* rightmost on night *n* — nothing marks them, that is the puzzle), strike
+the match on the shamash, then lift the **whole lit shamash** and carry it to
+each candle, left to right. A wrong wick only puffs smoke; the next wick
+holds a faint ember. Night eight lit, the view returns to the room: snow,
+the street in the dark, neighbours stopping at the window, and a synthesised
+Maoz Tzur.
 
 ## Run it
 
@@ -55,7 +56,7 @@ sound engine with no audio files.
 | `src/hanukkah/layout.ts` | Both scenes' geometry: room walls and openings, drop zones for the three valid spots, close-up cup and wick coordinates, the candle palette. **The content is here too:** which cups take candles on night *n*. |
 | `src/hanukkah/RoomScene.tsx` | The cutaway room, the street beyond each opening (dusk and night versions, snow, neighbours), the placement cue (street light on the floor). |
 | `src/hanukkah/MenorahArt.tsx` | The hanukkiah itself, drawn once in close-up coordinates and transform-placed at room scale and close-up scale. |
-| `src/hanukkah/CloseupScene.tsx` | The zoomed-in spot: candle tray, generous tap zones, the match and flame drags, the ghost-candle rejection and the smoke puff. |
+| `src/hanukkah/CloseupScene.tsx` | The zoomed-in spot: the candle box, the match, the whole lit shamash carried to each wick, generous drag zones, the ghost-candle rejection and the smoke puff. |
 | `src/hanukkah/HanukkahGame.tsx` | The state machine: place → zoom → eight nights of candles → finale. Restart only ever resets the current night. |
 
 `src/lib/sound.ts` serves both games; the Hanukkah additions are the candle
@@ -90,9 +91,9 @@ first verse of Maoz Tzur, transcribed note for note.
   that teaching turns out to be needed, the right place for it is
   voice-over, not text on screen.
 - No tap-to-place fallback yet (drag only) in the sukkah game. The menorah
-  game is mostly taps, but the menorah itself and the flame are still
-  drag-only; kids with fine-motor difficulty will want a tap fallback there
-  too.
+  game is now drag throughout too — candle, match, shamash — which finally
+  feels right, but kids with fine-motor difficulty will want a tap fallback
+  everywhere before this ships.
 - The menorah game's session is always all eight nights in a row; you can
   jump between nights with the little candle strip, but there is no "just
   tonight" single-night mode, and no persistence of where you got to.
@@ -116,5 +117,6 @@ And for the menorah game:
 - which holders take candles on night *n* (the game enforces the *n*
   rightmost, including the shamash as a free choice)
 - the lighting order the game teaches (match on the shamash first, then
-  candles left to right) — and whether a child carrying that to a real
-  menorah needs any caveat the game does not model
+  lifting the whole lit shamash to the candles left to right) — and whether
+  a child carrying that to a real menorah needs any caveat the game does
+  not model

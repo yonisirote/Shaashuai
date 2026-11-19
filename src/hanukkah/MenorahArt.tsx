@@ -104,7 +104,7 @@ export function MenorahArt({ cx, baseY, s, branch, shamash, litBranch, shamashLi
 }
 
 /** A rounded, slightly shaded candle with its wick. */
-function Candle({ x, baseY, h, color, burning }: { x: number; baseY: number; h: number; color: string; burning: boolean }) {
+export function Candle({ x, baseY, h, color, burning }: { x: number; baseY: number; h: number; color: string; burning: boolean }) {
   return (
     <g className={burning ? 'hk-burn' : undefined}>
       <rect x={x - 9} y={baseY - h} width={18} height={h} rx={7} fill={color} stroke="rgba(0,0,0,.2)" strokeWidth={1.2} />
