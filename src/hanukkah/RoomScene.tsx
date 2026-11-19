@@ -196,16 +196,6 @@ export function RoomScene({ spot, dragging, finale, finaleCandles, staticMenorah
       <WindowArt x={WINDOW_B.x} y={WINDOW_B.y} w={WINDOW_B.w} h={WINDOW_B.h} night={finale} cue={showOpenCue} people={finale && spot === 'windowB' ? 'two' : 'none'} seed={1} />
       <DoorArt night={finale} cue={showOpenCue} people={finale && spot === 'door' ? 'three' : 'none'} />
 
-      {/* the stool in the open doorway: a menorah put outdoors stands on it,
-          never on the ground */}
-      <g data-stool>
-        <ellipse cx={DOOR_STOOL.x + DOOR_STOOL.w / 2} cy={GROUND_Y + 4} rx={50} ry={7} fill="rgba(0,0,0,.16)" />
-        <rect x={DOOR_STOOL.x + 8} y={DOOR_STOOL.y + DOOR_STOOL.h} width={12} height={GROUND_Y - DOOR_STOOL.y - DOOR_STOOL.h - 3} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={2} />
-        <rect x={DOOR_STOOL.x + DOOR_STOOL.w - 20} y={DOOR_STOOL.y + DOOR_STOOL.h} width={12} height={GROUND_Y - DOOR_STOOL.y - DOOR_STOOL.h - 3} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={2} />
-        <rect x={DOOR_STOOL.x} y={DOOR_STOOL.y} width={DOOR_STOOL.w} height={DOOR_STOOL.h} rx={4} fill="#c49a63" stroke={WOOD_DARK} strokeWidth={2.5} />
-        <rect x={DOOR_STOOL.x} y={DOOR_STOOL.y + DOOR_STOOL.h} width={DOOR_STOOL.w} height={9} fill="#8f6a3d" />
-      </g>
-
       {/* ---------------- the menorah ---------------- */}
       {spot && (
         <g>
@@ -249,7 +239,7 @@ export function RoomScene({ spot, dragging, finale, finaleCandles, staticMenorah
 
 /** The street beyond an opening: dusk sky, house silhouettes, a lit lamp, snow.
  *  Shared with the close-up, so both scenes show the very same street. */
-export function StreetView({ x, y, w, h, night, door, warmSpill, people, seed }: {
+export function StreetView({ x, y, w, h, night, door, warmSpill, people, seed, stool = false }: {
   x: number
   y: number
   w: number
@@ -259,6 +249,8 @@ export function StreetView({ x, y, w, h, night, door, warmSpill, people, seed }:
   warmSpill: boolean
   people: 'none' | 'two' | 'three'
   seed: number
+  /** The stool just outside the door: an outdoor menorah stands on it. */
+  stool?: boolean
 }) {
   const horizon = y + h * 0.56
   const walkTop = y + h * (door ? 0.5 : 0.62)
@@ -339,6 +331,18 @@ export function StreetView({ x, y, w, h, night, door, warmSpill, people, seed }:
           </g>
         )}
 
+        {/* the stool just outside, on the stoop: closer than the neighbours,
+            so it draws in front of them */}
+        {stool && (
+          <g data-stool>
+            <ellipse cx={x + w / 2} cy={548} rx={44} ry={6} fill="rgba(0,0,0,.18)" />
+            <rect x={DOOR_STOOL.x + 8} y={DOOR_STOOL.y + DOOR_STOOL.h} width={12} height={28} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={2} />
+            <rect x={DOOR_STOOL.x + DOOR_STOOL.w - 20} y={DOOR_STOOL.y + DOOR_STOOL.h} width={12} height={28} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={2} />
+            <rect x={DOOR_STOOL.x} y={DOOR_STOOL.y} width={DOOR_STOOL.w} height={DOOR_STOOL.h} rx={4} fill="#c49a63" stroke={WOOD_DARK} strokeWidth={2.5} />
+            <rect x={DOOR_STOOL.x} y={DOOR_STOOL.y + DOOR_STOOL.h} width={DOOR_STOOL.w} height={9} fill="#8f6a3d" />
+          </g>
+        )}
+
         {/* snow */}
         <g fill="#fff" opacity=".85">
           {[0.14, 0.38, 0.62, 0.84, 0.26, 0.72].map((fx, i) => (
@@ -409,7 +413,7 @@ function DoorArt({ night, cue, people }: { night: boolean; cue: boolean; people:
     <g>
       {/* casing */}
       <rect x={x - 11} y={y - 11} width={w + 22} height={h + 11} rx={4} fill="#a9713c" stroke={WOOD_DARK} strokeWidth={2.5} />
-      <StreetView x={x} y={y} w={w} h={h} night={night} door warmSpill={people !== 'none'} people={people} seed={2} />
+      <StreetView x={x} y={y} w={w} h={h} night={night} door warmSpill={people !== 'none'} people={people} seed={2} stool />
       {/* the cue */}
       <rect
         x={x}

@@ -252,6 +252,17 @@ export function CloseupScene(props: Props) {
         <rect x={0} y={SILL_Y + 10} width={STAGE.w} height={16} fill="#8f6a3d" />
         <ellipse cx={SHAMASH_X} cy={SILL_Y + 8} rx={130} ry={8} fill="rgba(0,0,0,.18)" />
 
+        {/* the stool the menorah stands on outdoors, seen up close: its top
+            surface at the menorah's feet, legs cropped by the frame */}
+        {spot === 'door' && (
+          <g data-stool>
+            <rect x={478} y={753} width={16} height={7} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={1.6} />
+            <rect x={706} y={753} width={16} height={7} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={1.6} />
+            <rect x={478} y={SILL_Y} width={244} height={7} rx={2.5} fill="#c49a63" stroke={WOOD_DARK} strokeWidth={2.2} />
+            <rect x={478} y={SILL_Y + 7} width={244} height={9} fill="#8f6a3d" />
+          </g>
+        )}
+
         {/* soft warm room light so the menorah reads against the dusk */}
         <ellipse cx={600} cy={560} rx={480} ry={260} fill="url(#hk-warmSpill)" opacity=".16" />
 
