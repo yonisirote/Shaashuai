@@ -225,6 +225,11 @@ export function CloseupScene(props: Props) {
         {spot === 'door' ? (
           <g>
             <rect x={128} y={-10} width={944} height={SILL_Y + 10} rx={6} fill="#a9713c" stroke={WOOD_DARK} strokeWidth={3} />
+            {/* the mezuzah on the right doorpost — the menorah stands opposite it */}
+            <g data-mezuzah transform="rotate(-12 1062 320)">
+              <rect x={1053} y={292} width={19} height={56} rx={5} fill="#3d2c1c" stroke="#241708" strokeWidth={2.4} />
+              <rect x={1058} y={300} width={9} height={40} rx={4} fill="#5a4228" />
+            </g>
             <StreetView x={144} y={6} w={912} h={SILL_Y - 6} night={false} door warmSpill={false} people="none" seed={3} />
           </g>
         ) : (
@@ -261,6 +266,9 @@ export function CloseupScene(props: Props) {
             <rect x={478} y={SILL_Y} width={244} height={7} rx={2.5} fill="#c49a63" stroke={WOOD_DARK} strokeWidth={2.2} />
             <rect x={478} y={SILL_Y + 7} width={244} height={9} fill="#8f6a3d" />
           </g>
+        )}
+        {spot === 'door' && (
+          <rect x={478} y={SILL_Y} width={244} height={4} rx={2} fill="#e8d5b5" opacity=".5" />
         )}
 
         {/* soft warm room light so the menorah reads against the dusk */}
