@@ -334,13 +334,6 @@ export default function HanukkahGame() {
 
   // ------------------------------------------------------------ hud
 
-  function jumpNight(n: number) {
-    if (phase !== 'closeup') return
-    clearNight()
-    setNight(n)
-    setSubPhase('candles')
-  }
-
   function restart() {
     if (phase === 'finale') {
       setFinaleColors(null)
@@ -419,30 +412,14 @@ export default function HanukkahGame() {
           />
         )}
 
-        {/* ---------------- the eight nights ---------------- */}
+        {/* ---------------- tonight's number: candles plus the shamash ---------------- */}
         {phase === 'closeup' && (
-          <div className="absolute left-4 top-4 z-30 flex gap-1.5">
-            {Array.from({ length: LAST_NIGHT }, (_, i) => {
-              const n = i + 1
-              const done = n < night
-              const current = n === night
-              return (
-                <button
-                  key={n}
-                  aria-label={`Night ${n}`}
-                  onClick={() => jumpNight(n)}
-                  className={`grid h-10 w-7 place-items-center rounded-lg bg-white/85 shadow-md transition active:scale-95 ${
-                    current ? 'ring-4 ring-amber-300' : ''
-                  } ${done || current ? '' : 'opacity-40'}`}
-                >
-                  <svg viewBox="0 0 14 28" className="h-8 w-[14px]">
-                    <rect x="5" y="9" width="4" height="17" rx="1.8" fill={done ? '#f5c542' : current ? '#fff' : '#d5cec2'} />
-                    <rect x="5" y="22" width="4" height="4" rx="1.8" fill="rgba(0,0,0,.15)" />
-                    {done && <path d="M7,2.5 C9.4,5.6 8.6,7.6 7,9 C5.4,7.6 4.6,5.6 7,2.5" fill="#ff9d2e" />}
-                  </svg>
-                </button>
-              )
-            })}
+          <div
+            aria-label={`Night ${night}`}
+            className="absolute left-4 top-4 z-30 flex h-12 items-center gap-1.5 rounded-2xl bg-white/85 px-4 shadow-md"
+          >
+            <span className="text-3xl font-extrabold leading-none text-[#3a2a1d]">{night}</span>
+            <span className="text-2xl font-extrabold leading-none text-amber-600">+1</span>
           </div>
         )}
 

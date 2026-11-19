@@ -95,9 +95,10 @@ first verse of Maoz Tzur, transcribed note for note.
   game is now drag throughout too — candle, match, shamash — which finally
   feels right, but kids with fine-motor difficulty will want a tap fallback
   everywhere before this ships.
-- The menorah game's session is always all eight nights in a row; you can
-  jump between nights with the little candle strip, but there is no "just
-  tonight" single-night mode, and no persistence of where you got to.
+- The menorah game's session is always all eight nights in a row — the
+  corner counter just says which night it is, *n* + 1 for the candles plus
+  the shamash — but there is no way to jump to a night, no "just tonight"
+  single-night mode, and no persistence of where you got to.
 - No Hebrew, no RTL, no voice-over.
 
 ## Halachic review still needed

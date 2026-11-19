@@ -39,6 +39,10 @@ export const TABLE = { x: 300, y: 462, w: 170, h: 58 }
 export const SIDEBOARD = { x: 70, y: 452, w: 162, h: 104 }
 export const COUCH = { x: 975, y: 442, w: 195, h: 118 }
 
+/** The little stool standing in the open doorway: a menorah placed outdoors
+ *  goes on it, not on the ground. */
+export const DOOR_STOOL = { x: 527, y: 496, w: 76, h: 20 }
+
 export type Spot = 'windowA' | 'windowB' | 'door'
 
 export interface SpotDef {
@@ -67,8 +71,9 @@ export const SPOTS: SpotDef[] = [
   {
     id: 'door',
     zone: { x: DOORWAY.x - 14, y: DOORWAY.y + 220, w: DOORWAY.w + 28, h: GROUND_Y - DOORWAY.y - 220 },
-    anchor: { x: DOORWAY.x + DOORWAY.w / 2, y: GROUND_Y - 6 },
-    focus: { x: DOORWAY.x + DOORWAY.w / 2, y: DOORWAY.y + 210 },
+    /** on the stool, never on the ground */
+    anchor: { x: DOORWAY.x + DOORWAY.w / 2, y: DOOR_STOOL.y + 10 },
+    focus: { x: DOORWAY.x + DOORWAY.w / 2, y: DOORWAY.y + 242 },
   },
 ]
 

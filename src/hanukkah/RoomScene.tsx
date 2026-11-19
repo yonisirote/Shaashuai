@@ -11,7 +11,7 @@
  * neighbours stop outside the chosen spot to look at the light.
  */
 
-import { BACK_WALL, COUCH, DOORWAY, GROUND_Y, MENORAH_START, SIDEBOARD, SPOT_BY_ID, STAGE, TABLE, WINDOW_A, WINDOW_B, type Spot } from './layout'
+import { BACK_WALL, COUCH, DOORWAY, DOOR_STOOL, GROUND_Y, MENORAH_START, SIDEBOARD, SPOT_BY_ID, STAGE, TABLE, WINDOW_A, WINDOW_B, type Spot } from './layout'
 import { MenorahArt, type MenorahCandles } from './MenorahArt'
 
 const WOOD_DARK = '#6b4a2a'
@@ -195,6 +195,16 @@ export function RoomScene({ spot, dragging, finale, finaleCandles, staticMenorah
       <WindowArt x={WINDOW_A.x} y={WINDOW_A.y} w={WINDOW_A.w} h={WINDOW_A.h} night={finale} cue={showOpenCue} people={finale && spot === 'windowA' ? 'two' : 'none'} seed={0} />
       <WindowArt x={WINDOW_B.x} y={WINDOW_B.y} w={WINDOW_B.w} h={WINDOW_B.h} night={finale} cue={showOpenCue} people={finale && spot === 'windowB' ? 'two' : 'none'} seed={1} />
       <DoorArt night={finale} cue={showOpenCue} people={finale && spot === 'door' ? 'three' : 'none'} />
+
+      {/* the stool in the open doorway: a menorah put outdoors stands on it,
+          never on the ground */}
+      <g data-stool>
+        <ellipse cx={DOOR_STOOL.x + DOOR_STOOL.w / 2} cy={GROUND_Y + 4} rx={50} ry={7} fill="rgba(0,0,0,.16)" />
+        <rect x={DOOR_STOOL.x + 8} y={DOOR_STOOL.y + DOOR_STOOL.h} width={12} height={GROUND_Y - DOOR_STOOL.y - DOOR_STOOL.h - 3} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={2} />
+        <rect x={DOOR_STOOL.x + DOOR_STOOL.w - 20} y={DOOR_STOOL.y + DOOR_STOOL.h} width={12} height={GROUND_Y - DOOR_STOOL.y - DOOR_STOOL.h - 3} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={2} />
+        <rect x={DOOR_STOOL.x} y={DOOR_STOOL.y} width={DOOR_STOOL.w} height={DOOR_STOOL.h} rx={4} fill="#c49a63" stroke={WOOD_DARK} strokeWidth={2.5} />
+        <rect x={DOOR_STOOL.x} y={DOOR_STOOL.y + DOOR_STOOL.h} width={DOOR_STOOL.w} height={9} fill="#8f6a3d" />
+      </g>
 
       {/* ---------------- the menorah ---------------- */}
       {spot && (
