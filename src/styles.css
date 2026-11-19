@@ -251,7 +251,7 @@ body {
 }
 
 .hk-burn {
-  animation: hk-burn 1.35s ease-in 0.9s 1 forwards;
+  animation: hk-burn 1.35s ease-in 2s 1 forwards;
   transform-box: fill-box;
   transform-origin: center bottom;
 }
@@ -268,7 +268,7 @@ body {
 }
 
 .hk-burnflame {
-  animation: hk-burnflame 0.5s ease-out 0.9s 1 forwards;
+  animation: hk-burnflame 0.5s ease-out 2s 1 forwards;
   transform-box: fill-box;
   transform-origin: center bottom;
 }

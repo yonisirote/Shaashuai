@@ -327,7 +327,7 @@ export default function HanukkahGame() {
             setSubPhase('candles')
           }
         },
-        3000,
+        4300,
       )
     }
   }

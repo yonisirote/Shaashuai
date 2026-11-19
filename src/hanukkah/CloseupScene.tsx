@@ -15,7 +15,7 @@
  * trick the sukkah game uses for its objects.
  */
 
-import { useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { CANDLE_COLORS, CUP_X, SHAMASH_X, STAGE, TRAY, type Spot } from './layout'
 import { Candle, Flame, MenorahArt } from './MenorahArt'
 import { StreetView } from './RoomScene'
@@ -67,6 +67,37 @@ export function CloseupScene(props: Props) {
   const [dragMatch, setDragMatch] = useState<{ x: number; y: number } | null>(null)
   /** The lit shamash, carried flame-and-all to the other candles. */
   const [dragShamash, setDragShamash] = useState<{ x: number; y: number } | null>(null)
+
+  /** When the last candle catches while the shamash is still held, it glides
+   *  home and keeps burning — it never goes out mid-air. */
+  const [returning, setReturning] = useState<{ dx: number; dy: number; animating: boolean } | null>(null)
+
+  // capture where the hand is the moment the night completes
+  useEffect(() => {
+    if (subPhase === 'burning' && dragShamash) {
+      setReturning({ dx: dragShamash.x - SHAMASH_X, dy: dragShamash.y + 56 - 460, animating: false })
+    }
+    // dragShamash is read at the flip only; the flame then travels without it.
+  }, [subPhase])
+
+  // kick off the glide on the next frame so the transition runs
+  useEffect(() => {
+    if (!returning || returning.animating) return
+    const id = requestAnimationFrame(() => setReturning({ dx: 0, dy: 0, animating: true }))
+    return () => cancelAnimationFrame(id)
+  }, [returning])
+
+  // once it lands, the seated shamash takes over
+  useEffect(() => {
+    if (!returning?.animating) return
+    const t = window.setTimeout(() => setReturning(null), 450)
+    return () => window.clearTimeout(t)
+  }, [returning])
+
+  // a night jumped mid-celebration clears any stray glide
+  useEffect(() => {
+    if (subPhase === 'candles') setReturning(null)
+  }, [subPhase])
 
   const toStage = (clientX: number, clientY: number) => {
     const rect = stageRef.current?.getBoundingClientRect()
@@ -257,15 +288,15 @@ export function CloseupScene(props: Props) {
         )}
 
         {/* the menorah. While the shamash itself is being carried, its cup
-            shows empty — the child is holding the lit candle. Once the last
-            candle catches and the night melts down, the shamash is home
-            again for the burn. */}
+            shows empty — the child is holding the lit candle. While it
+            glides home after the last catch, the traveller renders in its
+            place, flame still burning. */}
         <MenorahArt
           cx={SHAMASH_X}
           baseY={SILL_Y}
           s={1}
           branch={branchColors}
-          shamash={dragShamash && !burning ? null : shamashColor}
+          shamash={dragShamash && !burning ? null : returning ? null : shamashColor}
           litBranch={litBranch}
           shamashLit={shamashLit}
           burning={burning}
@@ -332,6 +363,20 @@ export function CloseupScene(props: Props) {
                 </g>
               )
             })()}
+          </g>
+        )}
+        {/* the shamash gliding home after the last candle caught: it keeps
+            burning the whole way, and the seated one takes over on landing */}
+        {returning && (
+          <g
+            style={{
+              transform: `translate(${returning.dx}px, ${returning.dy}px)`,
+              transition: returning.animating ? 'transform 400ms ease-out' : 'none',
+              filter: 'drop-shadow(0 10px 8px rgba(0,0,0,.3))',
+            }}
+          >
+            <Candle x={SHAMASH_X} baseY={460} h={112} color={shamashColor ?? '#f5c542'} burning={false} />
+            <Flame x={SHAMASH_X} y={339} delay={0.05} />
           </g>
         )}
       </svg>
