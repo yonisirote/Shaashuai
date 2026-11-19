@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import Home from './Home'
+import HanukkahGame from './hanukkah/HanukkahGame'
 import './styles.css'
 
 function Root() {
@@ -13,7 +14,9 @@ function Root() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  return hash === '#/sukkah' ? <App /> : <Home />
+  if (hash === '#/sukkah') return <App />
+  if (hash === '#/hanukkah') return <HanukkahGame />
+  return <Home />
 }
 
 createRoot(document.getElementById('root')!).render(

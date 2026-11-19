@@ -87,3 +87,188 @@ body {
 .slot-empty {
   animation: slot-pulse 2.4s ease-in-out infinite;
 }
+
+/* ------------------------------------------------------------ Hanukkah */
+
+/* a candle flame gently breathing */
+@keyframes hk-flicker {
+  0%,
+  100% {
+    transform: scale(1) skewX(0deg);
+  }
+  30% {
+    transform: scale(1.06, 0.94) skewX(2deg);
+  }
+  60% {
+    transform: scale(0.94, 1.08) skewX(-2.5deg);
+  }
+}
+
+.hk-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 88%;
+  animation: hk-flicker 0.9s ease-in-out infinite;
+}
+
+/* street light pulsing through an opening while the menorah is carried */
+@keyframes hk-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.hk-glow-pulse {
+  animation: hk-glow-pulse 1.5s ease-in-out infinite;
+}
+
+/* a candle shaking off a cup that is not for tonight */
+@keyframes hk-wiggle {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes hk-ghostfade {
+  0% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.hk-reject {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    hk-wiggle 0.55s ease-in-out 1,
+    hk-ghostfade 0.55s ease-out 1 forwards;
+}
+
+/* smoke where a wrong wick got touched */
+@keyframes hk-puff {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.5);
+  }
+  25% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-42px) scale(1.7);
+  }
+}
+
+.hk-puff {
+  animation: hk-puff 0.85s ease-out 1 forwards;
+}
+
+/* the faint ember showing which wick may catch next */
+@keyframes hk-ember {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.hk-ember {
+  animation: hk-ember 1.4s ease-in-out infinite;
+}
+
+/* the warm blink that covers each scene change */
+@keyframes hk-blink {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.hk-blink {
+  animation: hk-blink 0.65s ease-out 1 forwards;
+}
+
+/* snow falling past a window */
+@keyframes hk-snow {
+  0% {
+    transform: translateY(-24px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(460px);
+    opacity: 0;
+  }
+}
+
+.hk-snow {
+  animation: hk-snow var(--dur, 5s) linear infinite;
+}
+
+/* the night ends: candles melt down, flames gutter out first */
+@keyframes hk-burn {
+  0% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0.06);
+    opacity: 0;
+  }
+}
+
+.hk-burn {
+  animation: hk-burn 1.35s ease-in 0.9s 1 forwards;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+@keyframes hk-burnflame {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+.hk-burnflame {
+  animation: hk-burnflame 0.5s ease-out 0.9s 1 forwards;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
