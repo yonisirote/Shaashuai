@@ -269,17 +269,21 @@ export default function HanukkahGame() {
     // Dropped nowhere near the shamash: the match just goes back.
   }
 
-  /** The lit shamash candle itself touched down near a wick. */
+  /** The lit shamash candle itself touched down near a wick.
+   *  The child aims the *flame* — which rides ~65 units above the pointer —
+   *  so the flame position is tested first, the pointer as a fallback. */
   function onShamashDrop(clientX: number, clientY: number) {
     if (phase !== 'closeup' || subPhase !== 'light' || !shamashLit || allLit) return
     const p = toStage(clientX, clientY)
     if (!p) return
+    const flame = { x: p.x, y: p.y - 65 }
 
     let target: number | null = null
     let best = Number.POSITIVE_INFINITY
     for (const i of nightCups) {
       if (litBranch[i]) continue
-      const d = distanceSq(p, { x: CUP_X[i], y: WICK.branchY })
+      const wick = { x: CUP_X[i], y: WICK.branchY }
+      const d = Math.min(distanceSq(p, wick), distanceSq(flame, wick))
       if (d < best) {
         best = d
         target = i

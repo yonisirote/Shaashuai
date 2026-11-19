@@ -92,7 +92,8 @@ export const SHAMASH_X = 600
 export const WICK = {
   branchY: 480,
   shamashY: 344,
-  r: 58,
+  /** Generous: the child aims the flame, and hands are not precise. */
+  r: 66,
   shamashR: 62,
 }
 

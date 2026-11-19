@@ -298,11 +298,20 @@ export function CloseupScene(props: Props) {
           </g>
         )}
 
-        {/* the lit shamash itself, carried to each wick */}
+        {/* the lit shamash itself, carried to each wick. It tips at an angle
+            while lighting: the pivot is the flame, so the fire stays on the
+            wick and the candle leans back toward the menorah. */}
         {dragShamash && (
           <g style={{ filter: 'drop-shadow(0 16px 12px rgba(0,0,0,.35))' }}>
-            <Candle x={dragShamash.x} baseY={dragShamash.y + 56} h={112} color={shamashColor ?? '#f5c542'} burning={false} />
-            <Flame x={dragShamash.x} y={dragShamash.y + 56 - 121} delay={0} />
+            {(() => {
+              const tilt = Math.max(-22, Math.min(22, (dragShamash.x - SHAMASH_X) / 7))
+              return (
+                <g transform={`rotate(${tilt.toFixed(1)} ${dragShamash.x} ${(dragShamash.y - 65).toFixed(1)})`}>
+                  <Candle x={dragShamash.x} baseY={dragShamash.y + 56} h={112} color={shamashColor ?? '#f5c542'} burning={false} />
+                  <Flame x={dragShamash.x} y={dragShamash.y - 65} delay={0} />
+                </g>
+              )
+            })()}
           </g>
         )}
       </svg>
