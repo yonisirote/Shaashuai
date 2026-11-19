@@ -201,4 +201,113 @@ export const sfx = {
       tone({ freq: f, at: t * beat, dur: 3.4, type: 'triangle', vol: 0.05 })
     })
   },
+
+  // ------------------------------------------------------------ background music
+
+  /**
+   * Al HaNissim, looping softly under the whole game. This is Dov Frimer's
+   * 1975 melody — the one everyone sings — transcribed by ear from a
+   * recording. It is still under copyright: fine at home, but the game
+   * needs a licence before it is distributed anywhere public.
+   */
+  alHaNissim() {
+    const beat = 0.455
+    const A4 = 440
+    const B4 = 493.88
+    const C5 = 523.25
+    const D4 = 293.66
+    const E5 = 659.25
+    const G4 = 392
+
+    // "Al ha-ni-sim" — the leap to the high fifth on "sim"
+    const p1: [number, number, number][] = [
+      [A4, 0, 0.5], [A4, 0.5, 1.5], [E5, 2, 1], [A4, 3, 1],
+      // "v'al ha-pur-kan" — the drop
+      [D4, 4, 1.5], [A4, 5.5, 1],
+      // "v'al ha-g'vu-rot" and the pulse on "v'al ha-t'shu-ot"
+      [B4, 6.5, 1], [C5, 7.5, 1], [C5, 8.5, 1], [C5, 9.5, 1], [C5, 10.5, 1],
+      // "v'al ha-mil-cha-mot" — the held high note
+      [E5, 11.5, 2.5],
+    ]
+    // "she-a-si-ta la-a-vo-tei-nu, ba-ya-mim ha-hem ba-z'man ha-zeh" — home
+    const p2: [number, number, number][] = [
+      [E5, 0, 1], [A4, 1, 1.5], [E5, 2.5, 0.5], [E5, 3, 0.5], [D4, 3.5, 0.5], [A4, 4, 0.75], [D4, 4.75, 1.5],
+      [A4, 6.25, 1], [B4, 7.25, 1], [C5, 8.25, 0.75], [C5, 9, 0.75], [B4, 9.75, 0.75], [G4, 10.5, 0.5],
+      [A4, 11, 2.5],
+    ]
+
+    p1.forEach(([f, t, d]) => bgTone({ freq: f, at: t * beat, dur: d * beat * 0.92 }))
+    p2.forEach(([f, t, d]) => bgTone({ freq: f, at: (15 + t) * beat, dur: d * beat * 0.92 }))
+    // a soft pedal under each phrase
+    bgTone({ freq: 110, at: 0, dur: 13 * beat, vol: 0.03 })
+    bgTone({ freq: 110, at: 15 * beat, dur: 13.5 * beat, vol: 0.03 })
+    return (15 + 13.5) * beat
+  },
+}
+
+/** Live background voices, so the loop can be faded out cleanly. */
+const bgVoices = new Set<{ osc: OscillatorNode; gain: GainNode }>()
+
+/** A background note: quieter than any effect, and stoppable as a set. */
+function bgTone({ freq, at, dur, type = 'triangle', vol = 0.055 }: ToneOptions) {
+  const c = audio()
+  if (!c) return
+  try {
+    const t0 = c.currentTime + at
+    const osc = c.createOscillator()
+    const gain = c.createGain()
+    osc.type = type
+    osc.frequency.setValueAtTime(freq, t0)
+    gain.gain.setValueAtTime(0.0001, t0)
+    gain.gain.linearRampToValueAtTime(vol, t0 + 0.02)
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur)
+    osc.connect(gain).connect(c.destination)
+    osc.start(t0)
+    osc.stop(t0 + dur + 0.05)
+    const voice = { osc, gain }
+    bgVoices.add(voice)
+    osc.onended = () => bgVoices.delete(voice)
+  } catch {
+    // Never let a sound glitch interrupt gameplay.
+  }
+}
+
+let bgTimer: number | null = null
+
+/** Al HaNissim through the whole game, gently looping until stopped.
+ *  It waits politely for the first gesture to wake the audio context. */
+export function startAlHaNissimLoop() {
+  if (bgTimer !== null) return
+  const loop = () => {
+    const c = audio()
+    if (!c || c.state !== 'running' || muted) {
+      // no gesture yet, or muted: try again shortly
+      bgTimer = window.setTimeout(loop, 1500)
+      return
+    }
+    const dur = sfx.alHaNissim()
+    bgTimer = window.setTimeout(loop, (dur + 2.5) * 1000)
+  }
+  loop()
+}
+
+/** Fade the background music out over half a second, e.g. for the finale. */
+export function stopAlHaNissimLoop() {
+  if (bgTimer !== null) {
+    window.clearTimeout(bgTimer)
+    bgTimer = null
+  }
+  const c = ctx
+  if (!c) return
+  try {
+    const now = c.currentTime
+    for (const v of bgVoices) {
+      v.gain.gain.cancelScheduledValues(now)
+      v.gain.gain.setValueAtTime(Math.max(v.gain.gain.value, 0.0001), now)
+      v.gain.gain.linearRampToValueAtTime(0.0001, now + 0.6)
+      v.osc.stop(now + 0.7)
+    }
+  } catch {
+    // Never let a sound glitch interrupt gameplay.
+  }
 }
