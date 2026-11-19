@@ -20,7 +20,7 @@ export default function Home() {
           <ScenePreview />
           <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/55 to-transparent p-6 pt-16">
             <span className="text-4xl font-extrabold text-white">Build a Sukkah</span>
-            <span className="grid h-20 w-20 place-items-center rounded-full bg-emerald-500 text-4xl text-white shadow-lg ring-4 ring-white transition group-hover:scale-110">
+            <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-emerald-500 text-4xl text-white shadow-lg ring-4 ring-white transition group-hover:scale-110">
               ▶
             </span>
           </div>
@@ -33,7 +33,7 @@ export default function Home() {
           <HanukkahPreview />
           <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/55 to-transparent p-6 pt-16">
             <span className="text-4xl font-extrabold text-white">Light the Menorah</span>
-            <span className="grid h-20 w-20 place-items-center rounded-full bg-amber-500 text-4xl text-white shadow-lg ring-4 ring-white transition group-hover:scale-110">
+            <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-amber-500 text-4xl text-white shadow-lg ring-4 ring-white transition group-hover:scale-110">
               ▶
             </span>
           </div>
