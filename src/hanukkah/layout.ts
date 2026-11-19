@@ -40,9 +40,10 @@ export const SIDEBOARD = { x: 70, y: 452, w: 162, h: 104 }
 export const COUCH = { x: 975, y: 442, w: 195, h: 118 }
 
 /** The little stool standing just outside the door, out on the walkway —
- *  beside the doorpost on the right as we face the door from inside, which
- *  is the left of those walking in: opposite the mezuzah, as it should be. */
-export const DOOR_STOOL = { x: 552, y: 444, w: 56, h: 14 }
+ *  right up against the post on the right as we face the door from inside
+ *  (the left of those walking in), opposite the mezuzah. Its far side tucks
+ *  behind the door frame. */
+export const DOOR_STOOL = { x: 570, y: 444, w: 56, h: 14 }
 
 export type Spot = 'windowA' | 'windowB' | 'door'
 
@@ -72,9 +73,10 @@ export const SPOTS: SpotDef[] = [
   {
     id: 'door',
     zone: { x: DOORWAY.x - 14, y: DOORWAY.y + 220, w: DOORWAY.w + 28, h: GROUND_Y - DOORWAY.y - 220 },
-    /** on the stool outside, beside the post opposite the mezuzah */
-    anchor: { x: DOOR_STOOL.x + DOOR_STOOL.w / 2, y: DOOR_STOOL.y + 8 },
-    focus: { x: DOOR_STOOL.x + DOOR_STOOL.w / 2, y: 400 },
+    /** the plinth sits on the stool's near side, so the menorah hugs the
+     *  post and the last candle grazes the frame rather than crossing it */
+    anchor: { x: 585, y: DOOR_STOOL.y + 8 },
+    focus: { x: 585, y: 400 },
   },
 ]
 

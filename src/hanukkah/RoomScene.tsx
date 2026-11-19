@@ -307,13 +307,17 @@ export function StreetView({ x, y, w, h, night, door, warmSpill, people, seed, s
           </g>
         )}
 
-        {/* warm menorah light spilling out onto the street */}
-        {warmSpill && (
-          <>
-            <ellipse cx={x + w / 2} cy={y + h - 34} rx={w * 0.6} ry={h * 0.3} fill="url(#hk-warmSpill)" opacity=".85" />
-            <ellipse cx={x + w / 2} cy={walkTop + 22} rx={w * 0.52} ry={12} fill="url(#hk-warmSpill)" opacity=".6" />
-          </>
-        )}
+        {/* warm menorah light spilling out onto the street, from where the
+            menorah actually stands when it is by this door */}
+        {warmSpill && (() => {
+          const spillX = stool ? DOOR_STOOL.x + DOOR_STOOL.w / 2 : x + w / 2
+          return (
+            <>
+              <ellipse cx={spillX} cy={y + h - 34} rx={w * 0.6} ry={h * 0.3} fill="url(#hk-warmSpill)" opacity=".85" />
+              <ellipse cx={spillX} cy={walkTop + 22} rx={w * 0.52} ry={12} fill="url(#hk-warmSpill)" opacity=".6" />
+            </>
+          )
+        })()}
 
         {/* neighbours who stopped to look at the light */}
         {people === 'two' && (
