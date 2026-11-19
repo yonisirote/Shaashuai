@@ -331,13 +331,13 @@ export function StreetView({ x, y, w, h, night, door, warmSpill, people, seed, s
           </g>
         )}
 
-        {/* the stool outside on the walkway, left of the doorpost: closer
-            than the neighbours, so it draws in front of them */}
+        {/* the stool outside on the walkway, raised, beside the post opposite
+            the mezuzah: closer than the neighbours, so it draws in front */}
         {stool && (
           <g data-stool>
-            <ellipse cx={DOOR_STOOL.x + DOOR_STOOL.w / 2} cy={518} rx={34} ry={5} fill="rgba(0,0,0,.18)" />
-            <rect x={DOOR_STOOL.x + 6} y={DOOR_STOOL.y + DOOR_STOOL.h} width={9} height={30} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={1.8} />
-            <rect x={DOOR_STOOL.x + DOOR_STOOL.w - 15} y={DOOR_STOOL.y + DOOR_STOOL.h} width={9} height={30} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={1.8} />
+            <ellipse cx={DOOR_STOOL.x + DOOR_STOOL.w / 2} cy={510} rx={34} ry={5} fill="rgba(0,0,0,.18)" />
+            <rect x={DOOR_STOOL.x + 6} y={DOOR_STOOL.y + DOOR_STOOL.h} width={9} height={48} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={1.8} />
+            <rect x={DOOR_STOOL.x + DOOR_STOOL.w - 15} y={DOOR_STOOL.y + DOOR_STOOL.h} width={9} height={48} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={1.8} />
             <rect x={DOOR_STOOL.x} y={DOOR_STOOL.y} width={DOOR_STOOL.w} height={DOOR_STOOL.h} rx={3} fill="#c49a63" stroke={WOOD_DARK} strokeWidth={2} />
             <rect x={DOOR_STOOL.x} y={DOOR_STOOL.y + DOOR_STOOL.h} width={DOOR_STOOL.w} height={7} fill="#8f6a3d" />
           </g>
@@ -413,11 +413,11 @@ function DoorArt({ night, cue, people }: { night: boolean; cue: boolean; people:
     <g>
       {/* casing */}
       <rect x={x - 11} y={y - 11} width={w + 22} height={h + 11} rx={4} fill="#a9713c" stroke={WOOD_DARK} strokeWidth={2.5} />
-      {/* the mezuzah on the right doorpost, tilted as it should be: the
-          menorah's stool outside stands to the left, opposite it */}
-      <g data-mezuzah transform="rotate(-14 630 300)">
-        <rect x={625} y={286} width={9} height={28} rx={2.5} fill="#3d2c1c" stroke="#241708" strokeWidth={1.4} />
-        <rect x={627.5} y={291} width={4} height={18} rx={2} fill="#5a4228" />
+      {/* the mezuzah, high on the left-hand post as we face the door — the
+          right of those walking in. The menorah's stool stands opposite it. */}
+      <g data-mezuzah transform="rotate(-14 500 192)">
+        <rect x={495} y={178} width={9} height={28} rx={2.5} fill="#3d2c1c" stroke="#241708" strokeWidth={1.4} />
+        <rect x={497.5} y={183} width={4} height={18} rx={2} fill="#5a4228" />
       </g>
       <StreetView x={x} y={y} w={w} h={h} night={night} door warmSpill={people !== 'none'} people={people} seed={2} stool />
       {/* the cue */}

@@ -10,11 +10,11 @@ rejected — schach has to be under open sky.
 
 **Light the Menorah** — the Hanukkah game. A cutaway living room at dusk:
 two windows and an open door show the street, and the menorah has to go where
-the street can see it — a windowsill, or outside on the stool that waits by
-the door, to the left of the doorpost, opposite the mezuzah drawn on the
-right. Interior spots — the table, the couch, the middle of the room — get
-the amber "not here", never red: the menorah is never the wrong object.
-Once placed, the spot fills the screen and the eight nights
+the street can see it — a windowsill, or outside on the raised stool by the
+door: the mezuzah is on the post to the right of those walking in, the
+menorah on their left. Interior spots — the table, the couch, the middle
+of the room — get the amber "not here", never red: the menorah is never the
+wrong object. Once placed, the spot fills the screen and the eight nights
 begin. Each night: drag whole candles out of the box into their holders (the
 *n* rightmost on night *n* — nothing marks them, that is the puzzle), strike
 the match on the shamash, then lift the **whole lit shamash** and touch its
@@ -115,10 +115,11 @@ goes anywhere public. For the sukkah game, in particular:
 And for the menorah game:
 
 - the two valid placements (windowsill, doorway) as the game presents them
-  — the doorway spot stands outside on a stool, to the left of the doorpost
-  opposite the drawn mezuzah; worth confirming the stool's height reads as
-  the required three tefachim off the ground, and that a window drawn
-  street-facing without eye-level nuance is acceptable for the age group
+  — the doorway spot stands outside on a raised stool, beside the doorpost
+  to the left of those walking in, opposite the mezuzah drawn high on the
+  other post (the entrant's right); worth confirming the stool's height
+  reads as the required three tefachim off the ground, and that a window
+  drawn street-facing without eye-level nuance is acceptable for the age
 - which holders take candles on night *n* (the game enforces the *n*
   rightmost, including the shamash as a free choice)
 - the lighting order the game teaches (match on the shamash first, then
