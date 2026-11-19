@@ -231,7 +231,11 @@ export function CloseupScene(props: Props) {
               <rect x={128} y={200} width={19} height={56} rx={5} fill="#3d2c1c" stroke="#241708" strokeWidth={2.4} />
               <rect x={133} y={208} width={9} height={40} rx={4} fill="#5a4228" />
             </g>
-            <StreetView x={144} y={6} w={912} h={SILL_Y - 6} night={false} door warmSpill={false} people="none" seed={3} />
+            {/* the street runs all the way down past the frame: we are outside */}
+            <StreetView x={144} y={6} w={912} h={754} night={false} door={false} warmSpill={false} people="none" seed={3} />
+            {/* the door's threshold band, at the door plane, behind the menorah */}
+            <rect x={128} y={700} width={944} height={17} fill="#8f6a3d" stroke={WOOD_DARK} strokeWidth={2} />
+            <rect x={128} y={700} width={944} height={7} fill="#c49a63" />
           </g>
         ) : (
           <g>
@@ -253,23 +257,28 @@ export function CloseupScene(props: Props) {
           </g>
         )}
 
-        {/* the ledge the menorah stands on */}
-        <rect x={0} y={SILL_Y} width={STAGE.w} height={10} fill="#c49a63" />
-        <rect x={0} y={SILL_Y + 10} width={STAGE.w} height={16} fill="#8f6a3d" />
-        <ellipse cx={SHAMASH_X} cy={SILL_Y + 8} rx={130} ry={8} fill="rgba(0,0,0,.18)" />
-
-        {/* the stool the menorah stands on outdoors, seen up close: its top
-            surface at the menorah's feet, legs cropped by the frame */}
-        {spot === 'door' && (
-          <g data-stool>
-            <rect x={478} y={753} width={16} height={7} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={1.6} />
-            <rect x={706} y={753} width={16} height={7} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={1.6} />
-            <rect x={478} y={SILL_Y} width={244} height={7} rx={2.5} fill="#c49a63" stroke={WOOD_DARK} strokeWidth={2.2} />
-            <rect x={478} y={SILL_Y + 7} width={244} height={9} fill="#8f6a3d" />
+        {/* the windowsill ledge — window spots only. At the door there is no
+            sill: the street runs past the frame and the menorah stands out
+            on its stool. */}
+        {spot !== 'door' && (
+          <g>
+            <rect x={0} y={SILL_Y} width={STAGE.w} height={10} fill="#c49a63" />
+            <rect x={0} y={SILL_Y + 10} width={STAGE.w} height={16} fill="#8f6a3d" />
+            <ellipse cx={SHAMASH_X} cy={SILL_Y + 8} rx={130} ry={8} fill="rgba(0,0,0,.18)" />
           </g>
         )}
+
+        {/* the stool up close, standing on the walkway in the foreground:
+            the menorah stands on it, outdoors */}
         {spot === 'door' && (
-          <rect x={478} y={SILL_Y} width={244} height={4} rx={2} fill="#e8d5b5" opacity=".5" />
+          <g data-stool>
+            <ellipse cx={600} cy={757} rx={210} ry={9} fill="rgba(0,0,0,.22)" />
+            <rect x={470} y={752} width={30} height={14} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={2} />
+            <rect x={700} y={752} width={30} height={14} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={2} />
+            <rect x={420} y={740} width={360} height={12} rx={4} fill="#c49a63" stroke={WOOD_DARK} strokeWidth={2.5} />
+            <rect x={420} y={752} width={360} height={8} fill="#8f6a3d" />
+            <ellipse cx={600} cy={748} rx={70} ry={4} fill="rgba(0,0,0,.2)" />
+          </g>
         )}
 
         {/* soft warm room light so the menorah reads against the dusk */}
