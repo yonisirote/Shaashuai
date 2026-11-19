@@ -235,7 +235,8 @@ body {
   animation: hk-snow var(--dur, 5s) linear infinite;
 }
 
-/* the night ends: candles melt down, flames gutter out first */
+/* the night ends: candles melt down while still lit — the flame rides
+   down with the shrinking wax and dies only when it is gone */
 @keyframes hk-burn {
   0% {
     transform: scaleY(1);
@@ -256,19 +257,24 @@ body {
   transform-origin: center bottom;
 }
 
+/* sinks by exactly the height the candle loses (set per candle via --sink,
+   matching hk-burn's curve so the flame stays on the descending wick) */
 @keyframes hk-burnflame {
   0% {
     opacity: 1;
-    transform: scale(1);
+    transform: translateY(0) scale(1);
+  }
+  78% {
+    opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: scale(0.3);
+    transform: translateY(var(--sink, 83px)) scale(0.45);
   }
 }
 
 .hk-burnflame {
-  animation: hk-burnflame 0.5s ease-out 2s 1 forwards;
+  animation: hk-burnflame 1.35s ease-in 2s 1 forwards;
   transform-box: fill-box;
   transform-origin: center bottom;
 }

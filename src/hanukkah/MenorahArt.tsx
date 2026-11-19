@@ -82,21 +82,22 @@ export function MenorahArt({ cx, baseY, s, branch, shamash, litBranch, shamashLi
         <rect x={SHAMASH_X - 11} y={462} width={22} height={3.5} rx={1.75} fill="#f6d778" opacity=".9" />
       </g>
 
-      {/* candles on their cups */}
+      {/* candles on their cups. On the melt the flame sinks exactly as far
+          as its candle shrinks, so it stays on the descending wick. */}
       {CUP_X.map((x, i) => {
         const color = branch[i]
         if (!color) return null
         return (
           <g key={i}>
             <Candle x={x} baseY={573} h={88} color={color} burning={burning} />
-            {litBranch[i] && <Flame x={x} y={476} delay={i * 0.13} burning={burning} />}
+            {litBranch[i] && <Flame x={x} y={476} delay={i * 0.13} burning={burning} sink={83} />}
           </g>
         )
       })}
       {shamash && (
         <g>
           <Candle x={SHAMASH_X} baseY={460} h={112} color={shamash} burning={burning} />
-          {shamashLit && <Flame x={SHAMASH_X} y={339} delay={0.05} burning={burning} />}
+          {shamashLit && <Flame x={SHAMASH_X} y={339} delay={0.05} burning={burning} sink={105} />}
         </g>
       )}
     </g>
@@ -115,10 +116,12 @@ export function Candle({ x, baseY, h, color, burning }: { x: number; baseY: numb
   )
 }
 
-/** The flame: a glow, a teardrop and a bright core, all gently flickering. */
-export function Flame({ x, y, delay, burning }: { x: number; y: number; delay: number; burning?: boolean }) {
-  return (
-    <g className={burning ? 'hk-burnflame' : 'hk-flame'} style={{ animationDelay: `${delay}s` }}>
+/** The flame: a glow, a teardrop and a bright core, all gently flickering.
+ *  While its candle melts away the flame sinks with it (`sink` = how far the
+ *  candle shrinks) and keeps flickering until the wax is gone. */
+export function Flame({ x, y, delay, burning, sink = 83 }: { x: number; y: number; delay: number; burning?: boolean; sink?: number }) {
+  const art = (
+    <>
       <circle cx={x} cy={y - 4} r={34} fill="url(#hk-flameGlow)" />
       <path
         d={`M${x},${y - 27} C${x + 9},${y - 15} ${x + 7},${y - 2} ${x},${y + 12} C${x - 7},${y - 2} ${x - 9},${y - 15} ${x},${y - 27} Z`}
@@ -128,6 +131,20 @@ export function Flame({ x, y, delay, burning }: { x: number; y: number; delay: n
         d={`M${x},${y - 18} C${x + 5},${y - 9} ${x + 4},${y - 1} ${x},${y + 7} C${x - 4},${y - 1} ${x - 5},${y - 9} ${x},${y - 18} Z`}
         fill="#ffe9a3"
       />
+    </>
+  )
+  if (burning) {
+    return (
+      <g className="hk-burnflame" style={{ ['--sink' as string]: `${sink}px` }}>
+        <g className="hk-flame" style={{ animationDelay: `${delay}s` }}>
+          {art}
+        </g>
+      </g>
+    )
+  }
+  return (
+    <g className="hk-flame" style={{ animationDelay: `${delay}s` }}>
+      {art}
     </g>
   )
 }
