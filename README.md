@@ -20,8 +20,7 @@ begin. Each night: drag whole candles out of the box into their holders (the
 the match on the shamash, then lift the **whole lit shamash** and touch its
 flame to each candle, left to right — a touch is enough, no letting go, one
 held sweep along the row. A wrong wick only puffs smoke; the next wick holds
-a faint ember. Al HaNissim plays softly under it all; night eight lit, Maoz
-Tzur takes the finale and the view returns to the room: snow,
+a faint ember. Night eight lit, the view returns to the room: snow,
 the street in the dark, neighbours stopping at the window, and a synthesised
 Maoz Tzur.
 
@@ -64,13 +63,8 @@ sound engine with no audio files.
 | `src/hanukkah/HanukkahGame.tsx` | The state machine: place → zoom → eight nights of candles → finale. Restart only ever resets the current night. |
 
 `src/lib/sound.ts` serves both games; the Hanukkah additions are the candle
-"tok", the match strike (filtered noise), the flame catch, the whole
-first verse of Maoz Tzur, transcribed note for note — and Al HaNissim
-looping gently under the entire game, yielding to Maoz Tzur at the
-finale. One caveat to know about: **Al HaNissim as everyone sings it is
-Dov Frimer's 1975 melody, still under copyright.** It is fine while this
-stays a family project, but shipping the game anywhere public means
-licensing that tune — or swapping in a public-domain niggun.
+"tok", the match strike (filtered noise), the flame catch, and the whole
+first verse of Maoz Tzur, transcribed note for note.
 
 ## Design rules we are deliberately keeping
 

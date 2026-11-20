@@ -19,7 +19,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { distanceSq, inRect } from '../game/layout'
-import { setMuted, sfx, startAlHaNissimLoop, stopAlHaNissimLoop } from '../lib/sound'
+import { setMuted, sfx } from '../lib/sound'
 import { CloseupScene } from './CloseupScene'
 import { MenorahArt } from './MenorahArt'
 import { RoomScene } from './RoomScene'
@@ -106,17 +106,9 @@ export default function HanukkahGame() {
     if (phase === 'closeup' && subPhase === 'candles' && allSeated) setSubPhase('light')
   }, [phase, subPhase, allSeated])
 
-  // Al HaNissim plays softly through the whole game, from the first gesture,
-  // and yields to Maoz Tzur at the finale.
-  useEffect(() => {
-    startAlHaNissimLoop()
-    return () => stopAlHaNissimLoop()
-  }, [])
-
   // Night eight, fully lit: the street comes to look.
   useEffect(() => {
     if (phase !== 'finale') return
-    stopAlHaNissimLoop()
     const t = window.setTimeout(() => sfx.maozTzur(), 450)
     return () => window.clearTimeout(t)
   }, [phase])
@@ -344,7 +336,6 @@ export default function HanukkahGame() {
 
   function restart() {
     if (phase === 'finale') {
-      startAlHaNissimLoop()
       setFinaleColors(null)
       setSpot(null)
       setNight(1)
