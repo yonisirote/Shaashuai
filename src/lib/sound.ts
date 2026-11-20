@@ -206,42 +206,57 @@ export const sfx = {
 
   /**
    * Al HaNissim, looping softly under the whole game. This is Dov Frimer's
-   * 1975 melody — the one everyone sings — transcribed by ear from a
-   * recording. It is still under copyright: fine at home, but the game
-   * needs a licence before it is distributed anywhere public.
+   * 1975 melody — the one everyone sings. The notes, rhythm and swing are
+   * not written by hand: they are a measured transcription, pitch-tracked
+   * from a recording (semitone energy bank, melody voice separated from the
+   * piano chords), replayed at its real timings. It is still under
+   * copyright: fine at home, but the game needs a licence before it is
+   * distributed anywhere public.
    */
   alHaNissim() {
-    const beat = 0.455
-    const A4 = 440
-    const B4 = 493.88
-    const C5 = 523.25
-    const D4 = 293.66
-    const E5 = 659.25
-    const G4 = 392
-
-    // "Al ha-ni-sim" — the leap to the high fifth on "sim"
-    const p1: [number, number, number][] = [
-      [A4, 0, 0.5], [A4, 0.5, 1.5], [E5, 2, 1], [A4, 3, 1],
-      // "v'al ha-pur-kan" — the drop
-      [D4, 4, 1.5], [A4, 5.5, 1],
-      // "v'al ha-g'vu-rot" and the pulse on "v'al ha-t'shu-ot"
-      [B4, 6.5, 1], [C5, 7.5, 1], [C5, 8.5, 1], [C5, 9.5, 1], [C5, 10.5, 1],
-      // "v'al ha-mil-cha-mot" — the held high note
-      [E5, 11.5, 2.5],
+    // [midi, startSec, durSec] — midi 69 = A4.
+    // A section: "Al hanisim v'al hapurkan v'al hagvurot v'al hatshu'ot
+    //             v'al hamilchamot, she'asita la'avoteinu,
+    //             bayamim hahem bazman hazeh"
+    const A: [number, number, number][] = [
+      [69, 0.00, 0.19], [69, 0.24, 0.72], [76, 0.96, 0.48],
+      [69, 1.59, 0.35], [62, 1.94, 0.72],
+      [69, 2.90, 0.47], [71, 3.36, 0.50],
+      [72, 4.19, 0.17], [72, 4.61, 0.23], [62, 4.83, 0.30], [72, 5.13, 0.18], [72, 5.58, 0.21],
+      [76, 5.79, 0.99],
+      [76, 7.01, 0.48], [76, 7.53, 0.21], [69, 7.74, 0.68],
+      [69, 8.46, 0.23], [76, 8.69, 0.27], [76, 9.00, 0.18], [62, 9.18, 0.23], [69, 9.41, 0.30], [62, 9.71, 0.72],
+      [69, 10.64, 0.47], [71, 11.10, 0.50],
+      [72, 11.93, 0.17], [72, 12.32, 0.26], [62, 12.57, 0.26],
+      [71, 12.89, 0.09], [71, 13.04, 0.33], [67, 13.37, 0.17],
+      [69, 13.53, 0.42], [69, 14.00, 0.56],
     ]
-    // "she-a-si-ta la-a-vo-tei-nu, ba-ya-mim ha-hem ba-z'man ha-zeh" — home
-    const p2: [number, number, number][] = [
-      [E5, 0, 1], [A4, 1, 1.5], [E5, 2.5, 0.5], [E5, 3, 0.5], [D4, 3.5, 0.5], [A4, 4, 0.75], [D4, 4.75, 1.5],
-      [A4, 6.25, 1], [B4, 7.25, 1], [C5, 8.25, 0.75], [C5, 9, 0.75], [B4, 9.75, 0.75], [G4, 10.5, 0.5],
-      [A4, 11, 2.5],
+    // B section: the syncopated second half with the D5 lifts
+    const B: [number, number, number][] = [
+      [69, 16.20, 0.33], [69, 16.58, 0.90],
+      [71, 17.48, 0.38], [69, 17.85, 0.12], [72, 17.97, 0.29],
+      [69, 18.32, 0.06], [72, 18.38, 0.11], [69, 18.48, 0.47],
+      [74, 18.90, 0.23], [74, 19.17, 0.08], [67, 19.24, 0.17], [74, 19.41, 0.15],
+      [72, 19.60, 0.27], [71, 19.87, 0.38], [71, 20.29, 0.06], [67, 20.35, 0.72],
+      [76, 21.07, 0.26], [67, 21.33, 0.17], [69, 21.54, 0.24], [71, 21.78, 0.51],
+      [67, 22.29, 0.24], [76, 22.53, 0.23], [69, 22.75, 0.24], [69, 23.04, 0.44],
+      [71, 23.47, 0.18], [72, 23.65, 0.45], [72, 24.15, 0.09],
+      [69, 24.24, 0.20], [76, 24.43, 0.27], [69, 24.70, 0.74],
+      [71, 25.44, 0.23], [72, 25.66, 0.47], [69, 26.13, 0.50],
+      [74, 26.62, 0.29], [67, 26.91, 0.21], [74, 27.12, 0.26],
+      [72, 27.37, 0.26], [71, 27.63, 0.29], [67, 27.91, 0.27],
+      [62, 28.18, 0.11], [67, 28.29, 0.57],
+      [76, 28.86, 0.17], [67, 29.02, 0.32], [76, 29.34, 0.21], [67, 29.55, 0.23],
+      [69, 29.77, 0.24], [71, 30.01, 0.26], [76, 30.27, 0.26],
+      [69, 30.52, 0.95],
     ]
-
-    p1.forEach(([f, t, d]) => bgTone({ freq: f, at: t * beat, dur: d * beat * 0.92 }))
-    p2.forEach(([f, t, d]) => bgTone({ freq: f, at: (15 + t) * beat, dur: d * beat * 0.92 }))
-    // a soft pedal under each phrase
-    bgTone({ freq: 110, at: 0, dur: 13 * beat, vol: 0.03 })
-    bgTone({ freq: 110, at: 15 * beat, dur: 13.5 * beat, vol: 0.03 })
-    return (15 + 13.5) * beat
+    for (const [m, t, d] of [...A, ...B]) {
+      bgTone({ freq: 440 * Math.pow(2, (m - 69) / 12), at: t, dur: d * 0.95 })
+    }
+    // a soft pedal under the two section openings
+    bgTone({ freq: 110, at: 0, dur: 6, vol: 0.03 })
+    bgTone({ freq: 110, at: 16.2, dur: 6, vol: 0.03 })
+    return 31.5
   },
 }
 
