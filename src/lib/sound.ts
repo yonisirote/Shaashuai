@@ -205,58 +205,43 @@ export const sfx = {
   // ------------------------------------------------------------ background music
 
   /**
-   * Al HaNissim, looping softly under the whole game. This is Dov Frimer's
-   * 1975 melody — the one everyone sings. The notes, rhythm and swing are
-   * not written by hand: they are a measured transcription, pitch-tracked
-   * from a recording (semitone energy bank, melody voice separated from the
-   * piano chords), replayed at its real timings. It is still under
-   * copyright: fine at home, but the game needs a licence before it is
-   * distributed anywhere public.
+   * Al HaNissim, looping softly under the whole game — Dov Frimer's 1975
+   * melody, the one everyone sings (confirmed against the family's own
+   * recording: Benny Friedman's). No hand-written rhythm this time: the
+   * notes, timings and ornaments are a measured transcription of a clean
+   * solo-piano tutorial of the tune, replayed as played — including the
+   * klezmer B-flat and the little turn at the end of "ba-zman ha-zeh".
+   * Still under copyright: fine at home, needs a licence before public
+   * distribution.
    */
   alHaNissim() {
-    // [midi, startSec, durSec] — midi 69 = A4.
-    // A section: "Al hanisim v'al hapurkan v'al hagvurot v'al hatshu'ot
-    //             v'al hamilchamot, she'asita la'avoteinu,
-    //             bayamim hahem bazman hazeh"
-    const A: [number, number, number][] = [
-      [69, 0.00, 0.19], [69, 0.24, 0.72], [76, 0.96, 0.48],
-      [69, 1.59, 0.35], [62, 1.94, 0.72],
-      [69, 2.90, 0.47], [71, 3.36, 0.50],
-      [72, 4.19, 0.17], [72, 4.61, 0.23], [62, 4.83, 0.30], [72, 5.13, 0.18], [72, 5.58, 0.21],
-      [76, 5.79, 0.99],
-      [76, 7.01, 0.48], [76, 7.53, 0.21], [69, 7.74, 0.68],
-      [69, 8.46, 0.23], [76, 8.69, 0.27], [76, 9.00, 0.18], [62, 9.18, 0.23], [69, 9.41, 0.30], [62, 9.71, 0.72],
-      [69, 10.64, 0.47], [71, 11.10, 0.50],
-      [72, 11.93, 0.17], [72, 12.32, 0.26], [62, 12.57, 0.26],
-      [71, 12.89, 0.09], [71, 13.04, 0.33], [67, 13.37, 0.17],
-      [69, 13.53, 0.42], [69, 14.00, 0.56],
+    // D minor. [midi, startSec, durSec]; midi 62 = D4.
+    const MEL: [number, number, number][] = [
+      // "al ha-ni-sim, v'al ha-pur-kan"
+      [74, 0.00, 0.35], [69, 0.35, 0.35], [72, 0.69, 0.68], [69, 1.37, 0.66], [65, 2.03, 0.47],
+      [65, 2.51, 0.18], [71, 2.69, 0.39], [67, 3.08, 0.35], [71, 3.42, 0.33], [65, 3.75, 0.06], [71, 3.81, 0.18],
+      // "v'al ha-g'vu-rot" — home to D
+      [62, 4.01, 0.68],
+      // "v'al ha-t'shu-ot" — the klezmer B-flat with its ornament
+      [76, 4.68, 0.69], [70, 5.37, 1.04], [65, 6.41, 0.11], [70, 6.51, 0.08], [70, 6.59, 0.08], [67, 6.68, 0.68], [65, 7.35, 0.47],
+      // "v'al ha-mil-cha-mot"
+      [76, 7.82, 0.18], [69, 8.07, 0.14], [67, 8.21, 0.15], [69, 8.36, 1.02], [70, 9.38, 0.66], [69, 10.04, 0.65],
+      // "she-a-si-ta la-a-vo-tei-nu"
+      [74, 10.68, 1.02], [72, 11.70, 0.36], [69, 12.06, 0.63], [65, 12.69, 0.32],
+      [65, 13.05, 0.30], [71, 13.35, 0.39], [67, 13.74, 0.27], [71, 14.01, 0.20], [67, 14.21, 0.27], [71, 14.46, 0.21],
+      // "ba-ya-mim ha-hem" — and the B-flat again
+      [62, 14.66, 0.68], [76, 15.36, 0.68], [70, 16.04, 1.01], [69, 17.04, 0.66],
+      // "ba-z'man ha-zeh" — the final turn and the long held note
+      [76, 17.70, 0.35], [62, 18.05, 0.35], [60, 18.39, 0.30], [69, 18.69, 0.12], [62, 18.81, 0.15], [72, 19.01, 0.06], [69, 19.07, 1.79],
     ]
-    // B section: the syncopated second half with the D5 lifts
-    const B: [number, number, number][] = [
-      [69, 16.20, 0.33], [69, 16.58, 0.90],
-      [71, 17.48, 0.38], [69, 17.85, 0.12], [72, 17.97, 0.29],
-      [69, 18.32, 0.06], [72, 18.38, 0.11], [69, 18.48, 0.47],
-      [74, 18.90, 0.23], [74, 19.17, 0.08], [67, 19.24, 0.17], [74, 19.41, 0.15],
-      [72, 19.60, 0.27], [71, 19.87, 0.38], [71, 20.29, 0.06], [67, 20.35, 0.72],
-      [76, 21.07, 0.26], [67, 21.33, 0.17], [69, 21.54, 0.24], [71, 21.78, 0.51],
-      [67, 22.29, 0.24], [76, 22.53, 0.23], [69, 22.75, 0.24], [69, 23.04, 0.44],
-      [71, 23.47, 0.18], [72, 23.65, 0.45], [72, 24.15, 0.09],
-      [69, 24.24, 0.20], [76, 24.43, 0.27], [69, 24.70, 0.74],
-      [71, 25.44, 0.23], [72, 25.66, 0.47], [69, 26.13, 0.50],
-      [74, 26.62, 0.29], [67, 26.91, 0.21], [74, 27.12, 0.26],
-      [72, 27.37, 0.26], [71, 27.63, 0.29], [67, 27.91, 0.27],
-      [62, 28.18, 0.11], [67, 28.29, 0.57],
-      [76, 28.86, 0.17], [67, 29.02, 0.32], [76, 29.34, 0.21], [67, 29.55, 0.23],
-      [69, 29.77, 0.24], [71, 30.01, 0.26], [76, 30.27, 0.26],
-      [69, 30.52, 0.95],
-    ]
-    for (const [m, t, d] of [...A, ...B]) {
+    for (const [m, t, d] of MEL) {
       bgTone({ freq: 440 * Math.pow(2, (m - 69) / 12), at: t, dur: d * 0.95 })
     }
-    // a soft pedal under the two section openings
-    bgTone({ freq: 110, at: 0, dur: 6, vol: 0.03 })
-    bgTone({ freq: 110, at: 16.2, dur: 6, vol: 0.03 })
-    return 31.5
+    // a soft D pedal under the two phrase groups and the ending
+    bgTone({ freq: 146.83, at: 0, dur: 4, vol: 0.03 })
+    bgTone({ freq: 146.83, at: 10.68, dur: 4.2, vol: 0.03 })
+    bgTone({ freq: 146.83, at: 17.7, dur: 3.2, vol: 0.03 })
+    return 21.2
   },
 }
 
