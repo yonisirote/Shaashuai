@@ -207,41 +207,42 @@ export const sfx = {
   /**
    * Al HaNissim, looping softly under the whole game — Dov Frimer's 1975
    * melody, the one everyone sings (confirmed against the family's own
-   * recording: Benny Friedman's). No hand-written rhythm this time: the
-   * notes, timings and ornaments are a measured transcription of a clean
-   * solo-piano tutorial of the tune, replayed as played — including the
-   * klezmer B-flat and the little turn at the end of "ba-zman ha-zeh".
-   * Still under copyright: fine at home, needs a licence before public
-   * distribution.
+   * recording: Benny Friedman's). The tune is kept exactly as measured from
+   * a clean solo-piano tutorial, but the arrangement is simplified: the
+   * ornaments and rubato are folded away, and every note sits on a steady
+   * eighth-note grid at a gentle walking tempo — like someone quietly
+   * singing the tune, not a piano roll. Still under copyright: fine at
+   * home, needs a licence before public distribution.
    */
   alHaNissim() {
-    // D minor. [midi, startSec, durSec]; midi 62 = D4.
+    // D minor. [midi, startSec, durSec]; midi 62 = D4. Eighth = 0.33s.
     const MEL: [number, number, number][] = [
       // "al ha-ni-sim, v'al ha-pur-kan"
-      [74, 0.00, 0.35], [69, 0.35, 0.35], [72, 0.69, 0.68], [69, 1.37, 0.66], [65, 2.03, 0.47],
-      [65, 2.51, 0.18], [71, 2.69, 0.39], [67, 3.08, 0.35], [71, 3.42, 0.33], [65, 3.75, 0.06], [71, 3.81, 0.18],
+      [74, 0.00, 0.33], [69, 0.33, 0.33], [72, 0.66, 0.66], [69, 1.32, 0.66],
+      [65, 1.98, 0.33], [65, 2.31, 0.33], [71, 2.64, 0.66], [67, 3.30, 0.33], [71, 3.63, 0.33],
       // "v'al ha-g'vu-rot" — home to D
-      [62, 4.01, 0.68],
-      // "v'al ha-t'shu-ot" — the klezmer B-flat with its ornament
-      [76, 4.68, 0.69], [70, 5.37, 1.04], [65, 6.41, 0.11], [70, 6.51, 0.08], [70, 6.59, 0.08], [67, 6.68, 0.68], [65, 7.35, 0.47],
+      [62, 3.96, 0.66],
+      // "v'al ha-t'shu-ot" — the long klezmer B-flat
+      [76, 4.62, 0.66], [70, 5.28, 1.32], [67, 6.60, 0.66], [65, 7.26, 0.33],
       // "v'al ha-mil-cha-mot"
-      [76, 7.82, 0.18], [69, 8.07, 0.14], [67, 8.21, 0.15], [69, 8.36, 1.02], [70, 9.38, 0.66], [69, 10.04, 0.65],
+      [76, 7.59, 0.33], [69, 7.92, 0.33], [67, 8.25, 0.33], [69, 8.58, 1.32], [70, 9.90, 0.66], [69, 10.56, 0.66],
       // "she-a-si-ta la-a-vo-tei-nu"
-      [74, 10.68, 1.02], [72, 11.70, 0.36], [69, 12.06, 0.63], [65, 12.69, 0.32],
-      [65, 13.05, 0.30], [71, 13.35, 0.39], [67, 13.74, 0.27], [71, 14.01, 0.20], [67, 14.21, 0.27], [71, 14.46, 0.21],
+      [74, 11.22, 1.32], [72, 12.54, 0.33], [69, 12.87, 0.66], [65, 13.53, 0.33],
+      [65, 13.86, 0.33], [71, 14.19, 0.66], [67, 14.85, 0.33], [71, 15.18, 0.33], [67, 15.51, 0.33], [71, 15.84, 0.33],
       // "ba-ya-mim ha-hem" — and the B-flat again
-      [62, 14.66, 0.68], [76, 15.36, 0.68], [70, 16.04, 1.01], [69, 17.04, 0.66],
-      // "ba-z'man ha-zeh" — the final turn and the long held note
-      [76, 17.70, 0.35], [62, 18.05, 0.35], [60, 18.39, 0.30], [69, 18.69, 0.12], [62, 18.81, 0.15], [72, 19.01, 0.06], [69, 19.07, 1.79],
+      [62, 16.17, 0.66], [76, 16.83, 0.66], [70, 17.49, 1.32], [69, 18.81, 0.66],
+      // "ba-z'man ha-zeh" — the little turn and the long held note
+      [76, 19.47, 0.33], [62, 19.80, 0.33], [60, 20.13, 0.33],
+      [69, 20.46, 0.33], [62, 20.79, 0.33], [72, 21.12, 0.33], [69, 21.45, 1.98],
     ]
     for (const [m, t, d] of MEL) {
       bgTone({ freq: 440 * Math.pow(2, (m - 69) / 12), at: t, dur: d * 0.95 })
     }
-    // a soft D pedal under the two phrase groups and the ending
+    // a soft D pedal under the opening, the second half, and the ending
     bgTone({ freq: 146.83, at: 0, dur: 4, vol: 0.03 })
-    bgTone({ freq: 146.83, at: 10.68, dur: 4.2, vol: 0.03 })
-    bgTone({ freq: 146.83, at: 17.7, dur: 3.2, vol: 0.03 })
-    return 21.2
+    bgTone({ freq: 146.83, at: 11.22, dur: 4, vol: 0.03 })
+    bgTone({ freq: 146.83, at: 19.47, dur: 4, vol: 0.03 })
+    return 23.5
   },
 }
 
