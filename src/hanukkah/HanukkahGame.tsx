@@ -14,7 +14,7 @@
  *             dark, neighbours stopping at the window, and Maoz Tzur.
  *
  * The same rules as the sukkah game: no words, no fail state, the ↺ button
- * only ever restarts the current night.
+ * returns the whole game to the opening room at night one.
  */
 
 import { useEffect, useRef, useState } from 'react'
@@ -334,26 +334,32 @@ export default function HanukkahGame() {
 
   // ------------------------------------------------------------ hud
 
+  /** Back to the very beginning: the opening room, night one, nothing lit.
+   *  The only true no-op is the untouched opening placement state. */
   function restart() {
-    if (phase === 'finale') {
-      setFinaleColors(null)
-      setSpot(null)
-      setNight(1)
-      setPhase('place')
-    } else if (phase === 'closeup') {
-      clearNight()
-      setSubPhase('candles')
+    if (phase === 'place' && spot === null && night === 1 && subPhase === 'candles' && !carrying) {
+      return
     }
-    // While placing, the menorah is already waiting on the sideboard.
+    for (const t of [burstTimer, rejectTimer, puffTimer, sequenceTimer]) {
+      if (t.current) window.clearTimeout(t.current)
+    }
+    setBurst(null)
+    setCarrying(false)
+    setFinaleColors(null)
+    setSpot(null)
+    setNight(1)
+    setSubPhase('candles')
+    clearNight()
+    setPhase('place')
   }
 
   const focus = spot ? SPOT_BY_ID[spot].focus : { x: 600, y: 380 }
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-[#0c1a2b]">
+    <div className="hk-root fixed inset-0 overflow-hidden bg-[#0c1a2b]">
       <div
         ref={stageRef}
-        className="absolute left-1/2 top-1/2 overflow-hidden rounded-[28px] shadow-[0_30px_80px_rgba(0,0,0,.55)]"
+        className={`absolute left-1/2 top-1/2 overflow-hidden rounded-[28px] ${phase === 'finale' ? 'hk-stage hk-stage--finale' : 'hk-stage'}`}
         style={{ width: STAGE.w, height: STAGE.h, transform: `translate(-50%, -50%) scale(${scale})` }}
       >
         {/* ---------------- the room (placement / zoom / finale) ---------------- */}
@@ -412,14 +418,29 @@ export default function HanukkahGame() {
           />
         )}
 
+        {/* a soft vignette that unifies the room, the close-up and the finale */}
+        <div className="hk-vignette pointer-events-none absolute inset-0 z-20" aria-hidden />
+
         {/* ---------------- tonight's number: candles plus the shamash ---------------- */}
         {phase === 'closeup' && (
           <div
             aria-label={`Night ${night}`}
-            className="absolute left-4 top-4 z-30 flex h-12 items-center gap-1.5 rounded-2xl bg-white/85 px-4 shadow-md"
+            className="hk-night-badge absolute left-4 top-4 z-30 flex h-12 items-center gap-2 rounded-full py-1 pl-1.5 pr-3.5"
           >
-            <span className="text-3xl font-extrabold leading-none text-[#3a2a1d]">{night}</span>
-            <span className="text-2xl font-extrabold leading-none text-amber-600">+1</span>
+            <span className="hk-night-badge__icon grid h-9 w-9 shrink-0 place-items-center rounded-full" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width={23} height={23} fill="none">
+                <ellipse cx={12} cy={5.4} rx={5.4} ry={7} fill="#ffb64a" opacity=".28" />
+                <path d="M12 1.6 C14.8 4.4 14.5 7.1 12 9.4 C9.5 7.1 9.2 4.4 12 1.6 Z" fill="#ee8a2c" />
+                <path d="M12 4.4 C13.4 6 13.2 7.5 12 8.6 C10.8 7.5 10.6 6 12 4.4 Z" fill="#ffe6a1" />
+                <rect x={9.3} y={9.2} width={5.4} height={10} rx={2.1} fill="#fff3cf" stroke="#c99a56" strokeWidth={0.8} />
+                <rect x={10.2} y={10.5} width={1.3} height={6.6} rx={0.65} fill="#fff" opacity=".7" />
+                <rect x={7.4} y={18.7} width={9.2} height={2.3} rx={1.15} fill="#d9a441" stroke="#8a5a24" strokeWidth={0.7} />
+              </svg>
+            </span>
+            <span className="flex items-baseline gap-1 leading-none">
+              <span className="text-[26px] font-extrabold tracking-tight text-[#432c14]">{night}</span>
+              <span className="text-[17px] font-bold text-amber-700/85">+1</span>
+            </span>
           </div>
         )}
 
@@ -427,23 +448,32 @@ export default function HanukkahGame() {
         <div className="absolute right-4 top-4 z-30 flex gap-2">
           <button
             onClick={() => {
+              window.location.hash = '#/'
+            }}
+            className="grid h-11 w-11 place-items-center rounded-full bg-white/85 text-[#3a2a1d] shadow-md ring-1 ring-white/70 transition hover:bg-white/95 active:scale-95"
+            aria-label="Back to games"
+          >
+            <BackIcon />
+          </button>
+          <button
+            onClick={() => {
               const next = !isMuted
               setIsMuted(next)
               setMuted(next)
             }}
-            className="grid h-11 w-11 place-items-center rounded-full bg-white/85 text-xl shadow-md transition active:scale-95"
+            className="grid h-11 w-11 place-items-center rounded-full bg-white/85 text-[#3a2a1d] shadow-md ring-1 ring-white/70 transition hover:bg-white/95 active:scale-95"
             aria-label={isMuted ? 'Unmute' : 'Mute'}
           >
-            {isMuted ? '🔇' : '🔊'}
+            {isMuted ? <MutedIcon /> : <SoundIcon />}
           </button>
           <button
             onClick={restart}
-            className={`grid h-11 w-11 place-items-center rounded-full bg-white/85 text-xl shadow-md transition active:scale-95 ${
+            className={`grid h-11 w-11 place-items-center rounded-full bg-white/85 text-[#3a2a1d] shadow-md ring-1 ring-white/70 transition hover:bg-white/95 active:scale-95 ${
               phase === 'finale' ? 'win-pulse' : ''
             }`}
             aria-label="Start again"
           >
-            ↺
+            <RestartIcon />
           </button>
         </div>
 
@@ -472,6 +502,45 @@ export default function HanukkahGame() {
         )}
       </div>
     </div>
+  )
+}
+
+/** HUD icons: plain stroked SVG, so they render identically everywhere. */
+function BackIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width={22} height={22} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M19 12H5" />
+      <path d="m11 6-6 6 6 6" />
+    </svg>
+  )
+}
+
+function SoundIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width={22} height={22} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M11 5 6.5 8.5H3.5v7h3L11 19V5Z" />
+      <path d="M15 9.2a4 4 0 0 1 0 5.6" />
+      <path d="M17.6 6.6a7.5 7.5 0 0 1 0 10.8" />
+    </svg>
+  )
+}
+
+function MutedIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width={22} height={22} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M11 5 6.5 8.5H3.5v7h3L11 19V5Z" />
+      <path d="M15.5 9.5l5 5" />
+      <path d="M20.5 9.5l-5 5" />
+    </svg>
+  )
+}
+
+function RestartIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width={22} height={22} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+      <path d="M20 4.5V10h-5.5" />
+    </svg>
   )
 }
 
@@ -533,16 +602,18 @@ function MenorahItem({
       data-item="menorah"
       aria-label="Menorah"
       onPointerDown={handleDown}
-      className={`absolute touch-none select-none ${dragging ? 'z-50 cursor-grabbing' : 'z-10 cursor-grab'}`}
+      className={`absolute touch-none select-none ${dragging ? 'z-50 cursor-grabbing' : 'z-30 cursor-grab'}`}
       style={{
         left: x - 60,
-        top: y - 88,
+        top: y - 92,
         width: 120,
         height: 96,
         transform: `translate(${delta.dx / scale}px, ${delta.dy / scale}px) scale(${dragging ? 1.08 : 1})`,
         transformOrigin: 'center bottom',
         transition: dragging ? 'none' : 'transform 160ms ease-out',
-        filter: dragging ? 'drop-shadow(0 18px 16px rgba(0,0,0,.35))' : 'none',
+        filter: dragging
+          ? 'drop-shadow(0 18px 16px rgba(0,0,0,.35))'
+          : 'drop-shadow(0 3px 4px rgba(0,0,0,.22)) drop-shadow(0 0 12px rgba(255,200,110,.3))',
       }}
     >
       <svg viewBox="0 0 120 96" width="100%" height="100%" style={{ overflow: 'visible' }}>

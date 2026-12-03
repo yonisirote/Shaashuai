@@ -60,7 +60,7 @@ sound engine with no audio files.
 | `src/hanukkah/RoomScene.tsx` | The cutaway room, the street beyond each opening (dusk and night versions, snow, neighbours), the placement cue (street light on the floor). |
 | `src/hanukkah/MenorahArt.tsx` | The hanukkiah itself, drawn once in close-up coordinates and transform-placed at room scale and close-up scale. |
 | `src/hanukkah/CloseupScene.tsx` | The zoomed-in spot: the candle box, the match, the whole lit shamash whose flame lights each wick on touch, generous drag zones, the ghost-candle rejection and the smoke puff. |
-| `src/hanukkah/HanukkahGame.tsx` | The state machine: place → zoom → eight nights of candles → finale. Restart only ever resets the current night. |
+| `src/hanukkah/HanukkahGame.tsx` | The state machine: place → zoom → eight nights of candles → finale. Restart returns the whole game to the opening room at night one. |
 
 `src/lib/sound.ts` serves both games; the Hanukkah additions are the candle
 "tok", the match strike (filtered noise), the flame catch, and the whole

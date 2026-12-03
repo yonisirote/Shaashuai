@@ -84,8 +84,10 @@ export const SPOT_BY_ID: Record<Spot, SpotDef> = Object.fromEntries(
   SPOTS.map((s) => [s.id, s]),
 ) as Record<Spot, SpotDef>
 
-/** The sideboard in the corner is where the menorah waits to be picked up. */
-export const MENORAH_START = { x: SIDEBOARD.x + SIDEBOARD.w / 2 + 4, y: SIDEBOARD.y + 8 }
+/** The sideboard in the corner is where the menorah waits to be picked up.
+ *  `y` is the base line: the plinth rests on the sideboard's top face, not
+ *  on its drawer front. */
+export const MENORAH_START = { x: SIDEBOARD.x + SIDEBOARD.w / 2 + 4, y: SIDEBOARD.y }
 
 /** Everything below this is "in the room" and gives feedback when missed. */
 export const ROOM_TOP = 100
@@ -108,7 +110,7 @@ export const WICK = {
 export const TRAY = {
   x: 70,
   y: 648,
-  /** The eight colour wells. */
+  /** The nine colour wells: eight branches plus a distinct shamash choice. */
   slot: { w: 28, gap: 4, h: 58 },
 }
 
@@ -130,6 +132,7 @@ export const CANDLE_COLORS: CandleColor[] = [
   { id: 'blue', label: 'Blue candle', hex: '#4a7de0' },
   { id: 'purple', label: 'Purple candle', hex: '#9a5fd0' },
   { id: 'pink', label: 'Pink candle', hex: '#ef7dbb' },
+  { id: 'brown', label: 'Brown candle', hex: '#8a5a36' },
 ]
 
 // ---------------------------------------------------------------- helpers

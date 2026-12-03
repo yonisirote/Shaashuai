@@ -125,6 +125,21 @@ body {
   animation: hk-glow-pulse 1.5s ease-in-out infinite;
 }
 
+/* the amber wash over a valid opening stays low, so the street still reads */
+@keyframes hk-open-cue {
+  0%,
+  100% {
+    opacity: 0.07;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.hk-open-cue {
+  animation: hk-open-cue 1.8s ease-in-out infinite;
+}
+
 /* a candle shaking off a cup that is not for tonight */
 @keyframes hk-wiggle {
   0%,
@@ -216,17 +231,20 @@ body {
 /* snow falling past a window */
 @keyframes hk-snow {
   0% {
-    transform: translateY(-24px);
+    transform: translate(-3px, -24px);
     opacity: 0;
   }
   12% {
     opacity: 0.9;
   }
+  50% {
+    transform: translate(6px, 220px);
+  }
   88% {
     opacity: 0.85;
   }
   100% {
-    transform: translateY(460px);
+    transform: translate(-2px, 460px);
     opacity: 0;
   }
 }
@@ -277,4 +295,235 @@ body {
   animation: hk-burnflame 1.35s ease-in 2s 1 forwards;
   transform-box: fill-box;
   transform-origin: center bottom;
+}
+
+/* the page behind the stage: a cool winter night with the room's warmth
+   gathering just behind the frame */
+.hk-root {
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(58, 84, 126, 0.55), transparent 58%),
+    radial-gradient(ellipse at 50% 104%, rgba(6, 12, 24, 0.9), transparent 68%),
+    #0c1a2b;
+}
+
+.hk-stage {
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 214, 150, 0.09),
+    0 0 70px rgba(255, 183, 90, 0.1);
+  transition: box-shadow 1.2s ease;
+}
+
+.hk-stage--finale {
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 214, 150, 0.14),
+    0 0 110px rgba(255, 174, 74, 0.22);
+}
+
+/* one vignette over room, close-up and finale so they read as one place */
+.hk-vignette {
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    transparent 54%,
+    rgba(10, 16, 34, 0.14) 80%,
+    rgba(10, 16, 34, 0.32) 100%
+  );
+}
+
+/* warm pools and halos breathe very slightly */
+@keyframes hk-halo {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.035);
+  }
+}
+
+.hk-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hk-halo 4.2s ease-in-out infinite;
+}
+
+/* the few stars over the street */
+@keyframes hk-star {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.hk-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hk-star 3s ease-in-out infinite;
+}
+
+/* a wick catching: the new flame blooms in rather than popping */
+@keyframes hk-catch {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.hk-catch {
+  transform-box: fill-box;
+  transform-origin: 50% 86%;
+  animation: hk-catch 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* the candle box quietly glows while it is the thing to reach for */
+@keyframes hk-tray-breathe {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 0.24;
+  }
+}
+
+.hk-tray-glow {
+  animation: hk-tray-breathe 3.2s ease-in-out infinite;
+}
+
+/* a hand-sized warmth over a draggable candle, so the zones feel touchable */
+.hk-grab {
+  background: transparent;
+  transition: background 0.2s ease;
+}
+
+.hk-grab:hover {
+  background: radial-gradient(circle, rgba(255, 214, 130, 0.2), rgba(255, 214, 130, 0) 70%);
+}
+
+/* a freshly seated candle sends out one soft ring of heat */
+@keyframes hk-seat {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  35% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+.hk-seat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hk-seat 0.55s ease-out both;
+}
+
+/* the carried candle lifts just slightly out of the plane */
+@keyframes hk-drag-lift {
+  from {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.hk-drag-lift {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hk-drag-lift 0.16s ease-out both;
+}
+
+/* the shamash wick breathing while the match is carried toward it */
+@keyframes hk-target {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.hk-target {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hk-target 1.3s ease-in-out infinite;
+}
+
+/* the night badge: a compact warm-glass token with a single candle glyph */
+.hk-night-badge {
+  background:
+    linear-gradient(145deg, rgba(255, 251, 239, 0.97), rgba(255, 232, 190, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -2px 5px rgba(150, 92, 24, 0.16),
+    0 8px 20px rgba(40, 22, 5, 0.26),
+    0 0 20px rgba(255, 190, 90, 0.16);
+  backdrop-filter: blur(8px);
+}
+
+.hk-night-badge__icon {
+  background: radial-gradient(circle at 34% 24%, #fff8df, #f6cd83 46%, #d99a3d 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.85),
+    inset 0 -2px 4px rgba(122, 72, 20, 0.26),
+    0 2px 6px rgba(90, 50, 10, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hk-flame,
+  .hk-catch,
+  .hk-glow-pulse,
+  .hk-open-cue,
+  .hk-ember,
+  .hk-halo,
+  .hk-star,
+  .hk-tray-glow,
+  .hk-snow,
+  .hk-seat,
+  .hk-target,
+  .hk-drag-lift {
+    animation: none !important;
+  }
+
+  /* the full-frame blink would sit at opacity 1 without its animation */
+  .hk-blink {
+    display: none;
+  }
+
+  /* keep the "wrong cup" answer visible, but drop the shake */
+  .hk-reject {
+    animation: hk-ghostfade 0.3s ease-out forwards;
+  }
+
+  .hk-star {
+    opacity: 0.75 !important;
+  }
+
+  .hk-grab {
+    transition: none;
+  }
 }

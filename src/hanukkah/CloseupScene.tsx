@@ -185,98 +185,359 @@ export function CloseupScene(props: Props) {
   const candlePhase = subPhase === 'candles'
   const lightPhase = subPhase === 'light'
   const burning = subPhase === 'burning'
+  const litCount = litBranch.filter(Boolean).length + (shamashLit ? 1 : 0)
+
+  /** The cup under the carried candle, for a soft landing cue. Every cup is
+   *  treated alike, so the cue never gives the night's answer away. */
+  function nearestCup(p: { x: number; y: number }): number | null {
+    let best: number | null = null
+    let bestD = Number.POSITIVE_INFINITY
+    const dShamash = Math.hypot(p.x - SHAMASH_X, p.y - 430)
+    if (dShamash < 120) {
+      best = 8
+      bestD = dShamash
+    }
+    for (let i = 0; i < 8; i++) {
+      const d = Math.hypot(p.x - CUP_X[i], p.y - 520)
+      if (d < bestD) {
+        best = i
+        bestD = d
+      }
+    }
+    return best
+  }
+
+  const hoverCup = dragCandle ? nearestCup(dragCandle) : null
+
+  /** The tray widens with the colour set; keep its glow and shadow centred. */
+  const trayW = CANDLE_COLORS.length * 31 + 14
+  const trayCx = TRAY.x - 6 + trayW / 2
 
   return (
     <div className="absolute inset-0">
-      <svg viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} width={STAGE.w} height={STAGE.h} className="absolute inset-0">
+      <svg viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} width={STAGE.w} height={STAGE.h} className="absolute inset-0" aria-hidden="true">
         <defs>
           <linearGradient id="hk-wall" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#efe0c4" />
-            <stop offset="100%" stopColor="#d9c39c" />
+            <stop offset="0%" stopColor="#f6e8cb" />
+            <stop offset="46%" stopColor="#eddbb8" />
+            <stop offset="100%" stopColor="#d3b98c" />
+          </linearGradient>
+          <linearGradient id="hk-casing" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#d4a76c" />
+            <stop offset="48%" stopColor="#b9813f" />
+            <stop offset="100%" stopColor="#8d5a2b" />
+          </linearGradient>
+          <linearGradient id="hk-sill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#e8c894" />
+            <stop offset="42%" stopColor="#c79a5d" />
+            <stop offset="100%" stopColor="#8f6231" />
+          </linearGradient>
+          <linearGradient id="hk-stone" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#cdd6e4" />
+            <stop offset="100%" stopColor="#a3b0c8" />
+          </linearGradient>
+          <linearGradient id="hk-curtain" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#8f3835" />
+            <stop offset="40%" stopColor="#c05c53" />
+            <stop offset="72%" stopColor="#a94a45" />
+            <stop offset="100%" stopColor="#7d302e" />
+          </linearGradient>
+          <linearGradient id="hk-doorGlow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#e8c88a" />
+            <stop offset="34%" stopColor="#d9a95e" />
+            <stop offset="72%" stopColor="#b77f3d" />
+            <stop offset="100%" stopColor="#7c5128" />
+          </linearGradient>
+          <radialGradient id="hk-doorHalo" cx="50%" cy="45%" r="60%">
+            <stop offset="0%" stopColor="#ffdf9a" stopOpacity="0.38" />
+            <stop offset="60%" stopColor="#ffc870" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="#ffb85c" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="hk-houseShade" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#17233f" stopOpacity="0.5" />
+            <stop offset="45%" stopColor="#17233f" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="#17233f" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="hk-houseWall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#d3ba92" />
+            <stop offset="55%" stopColor="#c2a67d" />
+            <stop offset="100%" stopColor="#a98d66" />
+          </linearGradient>
+          <linearGradient id="hk-snowBank" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f4f8ff" />
+            <stop offset="100%" stopColor="#c8d4e8" />
+          </linearGradient>
+          <radialGradient id="hk-roomShade" cx="50%" cy="42%" r="72%">
+            <stop offset="0%" stopColor="#101a34" stopOpacity="0" />
+            <stop offset="64%" stopColor="#101a34" stopOpacity="0.02" />
+            <stop offset="100%" stopColor="#101a34" stopOpacity="0.3" />
+          </radialGradient>
+          <radialGradient id="hk-candleHalo" cx="50%" cy="55%" r="50%">
+            <stop offset="0%" stopColor="#ffd47d" stopOpacity="0.62" />
+            <stop offset="52%" stopColor="#ffbe5c" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="#ffb84d" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="hk-trayWood" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#d3a66b" />
+            <stop offset="45%" stopColor="#b9813f" />
+            <stop offset="100%" stopColor="#8a5628" />
+          </linearGradient>
+          <linearGradient id="hk-matchSleeve" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#f4e2be" />
+            <stop offset="46%" stopColor="#dcc094" />
+            <stop offset="100%" stopColor="#b48a58" />
+          </linearGradient>
+          <linearGradient id="hk-matchTray" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#c79a63" />
+            <stop offset="100%" stopColor="#8f6231" />
+          </linearGradient>
+          <linearGradient id="hk-matchWood" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#b98955" />
+            <stop offset="45%" stopColor="#e8c692" />
+            <stop offset="100%" stopColor="#c79a63" />
           </linearGradient>
           {/* the same street gradients RoomScene defines; the two scenes never
               render at once, so the ids never collide */}
           <linearGradient id="hk-streetSky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#2c3a66" />
-            <stop offset="50%" stopColor="#5c5488" />
-            <stop offset="74%" stopColor="#a06a63" />
-            <stop offset="100%" stopColor="#d9a06a" />
+            <stop offset="0%" stopColor="#263260" />
+            <stop offset="48%" stopColor="#5b5188" />
+            <stop offset="73%" stopColor="#a86a67" />
+            <stop offset="100%" stopColor="#e2a76c" />
           </linearGradient>
           <linearGradient id="hk-streetSkyN" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#0b1330" />
-            <stop offset="60%" stopColor="#1a2444" />
-            <stop offset="100%" stopColor="#2c3352" />
+            <stop offset="0%" stopColor="#080e26" />
+            <stop offset="58%" stopColor="#18213f" />
+            <stop offset="100%" stopColor="#2d3556" />
           </linearGradient>
           <radialGradient id="hk-lampGlow">
-            <stop offset="0%" stopColor="#ffd97a" stopOpacity="0.75" />
+            <stop offset="0%" stopColor="#ffd97a" stopOpacity="0.78" />
             <stop offset="100%" stopColor="#ffd97a" stopOpacity="0" />
           </radialGradient>
           <radialGradient id="hk-warmSpill">
-            <stop offset="0%" stopColor="#ffca6b" stopOpacity="0.9" />
-            <stop offset="55%" stopColor="#ffca6b" stopOpacity="0.45" />
+            <stop offset="0%" stopColor="#ffca6b" stopOpacity="0.92" />
+            <stop offset="55%" stopColor="#ffca6b" stopOpacity="0.44" />
             <stop offset="100%" stopColor="#ffca6b" stopOpacity="0" />
           </radialGradient>
-          <linearGradient id="hk-doorGlow" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ffe9b0" />
-            <stop offset="55%" stopColor="#f6c877" />
-            <stop offset="100%" stopColor="#d99a4e" />
-          </linearGradient>
         </defs>
 
         {/* the room wall behind */}
         <rect width={STAGE.w} height={STAGE.h} fill="url(#hk-wall)" />
+        <ellipse cx={600} cy={360} rx={520} ry={330} fill="url(#hk-warmSpill)" opacity=".1" />
 
         {/* the opening we chose, full frame */}
         {spot === 'door' ? (
           <g>
             {/* we are out on the walkway: the street behind the menorah, the
-                house front and its open, glowing door to the right */}
-            <StreetView x={0} y={0} w={880} h={700} night={false} door warmSpill={false} people="none" seed={3} />
-            {/* the house front, right of the menorah */}
-            <rect x={880} y={0} width={320} height={760} fill="#e7d2ac" />
-            <rect x={880} y={0} width={320} height={12} fill="#c9ae86" />
-            {/* the open door: warm interior light behind the reveal */}
-            <rect x={920} y={140} width={230} height={620} fill="#6b4a2a" />
-            <rect x={926} y={146} width={218} height={614} fill="url(#hk-doorGlow)" />
-            {/* lintel and posts */}
-            <rect x={880} y={108} width={320} height={34} rx={4} fill="#a9713c" stroke={WOOD_DARK} strokeWidth={2.5} />
-            <rect x={880} y={140} width={40} height={620} fill="#a9713c" stroke={WOOD_DARK} strokeWidth={2.5} />
-            <rect x={1150} y={140} width={50} height={620} fill="#a9713c" stroke={WOOD_DARK} strokeWidth={2.5} />
-            {/* the mezuzah, high on the far post — the right of those walking in */}
-            <g data-mezuzah transform="rotate(-12 1175 235)">
-              <rect x={1166} y={208} width={18} height={54} rx={4.5} fill="#3d2c1c" stroke="#241708" strokeWidth={2.2} />
-              <rect x={1171} y={216} width={8} height={38} rx={3.5} fill="#5a4228" />
+                house front and its warm doorway to the right */}
+            <StreetView x={0} y={0} w={952} h={700} night={false} door warmSpill={false} people="none" seed={3} />
+
+            {/* a sagging string of little warm bulbs, filling the empty sky
+                and echoing the flames below */}
+            <path d="M155,160 Q560,230 952,118" stroke="#222a40" strokeWidth={2.2} fill="none" opacity=".85" />
+            <g>
+              {[
+                { x: 195, y: 174 },
+                { x: 300, y: 186 },
+                { x: 413, y: 193 },
+                { x: 525, y: 193 },
+                { x: 636, y: 185 },
+                { x: 747, y: 171 },
+                { x: 850, y: 151 },
+                { x: 928, y: 131 },
+              ].map((b, i) => (
+                <g key={i}>
+                  <circle cx={b.x} cy={b.y} r={9} fill="url(#hk-warmSpill)" opacity=".5" />
+                  <circle cx={b.x} cy={b.y} r={1.9} fill="#ffe2a0" />
+                </g>
+              ))}
             </g>
+
+            {/* a nearer tenement cropped at the left edge gives the street depth */}
+            <g>
+              <rect x={-24} y={72} width={176} height={398} fill="#222a46" />
+              <rect x={-24} y={72} width={176} height={12} fill="#303a5b" />
+              <polygon points="-24,84 34,34 152,34 152,84" fill="#2a3352" />
+              <path d="M-24,72 L34,36 L152,36 L152,72 Z" fill="url(#hk-snowBank)" opacity=".5" />
+              <rect x={-24} y={72} width={176} height={6} fill="#39415f" opacity=".8" />
+              {/* two warm windows, two dark: it is a home, not a landmark */}
+              <g>
+                <rect x={16} y={122} width={44} height={62} rx={2} fill="#151c30" />
+                <rect x={20} y={126} width={36} height={54} fill="#f0bd6e" />
+                <rect x={20} y={126} width={36} height={20} fill="#ffdca0" opacity=".5" />
+                <g stroke="#2a3352" strokeWidth={3}>
+                  <line x1={38} y1={126} x2={38} y2={180} />
+                  <line x1={20} y1={153} x2={56} y2={153} />
+                </g>
+                <rect x={12} y={184} width={52} height={5} rx={2} fill="#c9d4e8" opacity=".7" />
+                <rect x={96} y={122} width={44} height={62} rx={2} fill="#151c30" />
+                <rect x={100} y={126} width={36} height={54} fill="#e9b164" />
+                <rect x={100} y={126} width={36} height={20} fill="#ffdca0" opacity=".45" />
+                <g stroke="#2a3352" strokeWidth={3}>
+                  <line x1={118} y1={126} x2={118} y2={180} />
+                  <line x1={100} y1={153} x2={136} y2={153} />
+                </g>
+                <rect x={92} y={184} width={52} height={5} rx={2} fill="#c9d4e8" opacity=".7" />
+                <rect x={16} y={214} width={44} height={62} rx={2} fill="#131a2c" />
+                <rect x={20} y={218} width={36} height={54} fill="#38445f" />
+                <g stroke="#2a3352" strokeWidth={3} opacity=".8">
+                  <line x1={38} y1={218} x2={38} y2={272} />
+                  <line x1={20} y1={245} x2={56} y2={245} />
+                </g>
+                <rect x={12} y={276} width={52} height={5} rx={2} fill="#c9d4e8" opacity=".55" />
+                <rect x={96} y={214} width={44} height={62} rx={2} fill="#151c30" />
+                <rect x={100} y={218} width={36} height={54} fill="#f0bd6e" opacity=".9" />
+                <rect x={100} y={218} width={36} height={18} fill="#ffdca0" opacity=".4" />
+                <g stroke="#2a3352" strokeWidth={3}>
+                  <line x1={118} y1={218} x2={118} y2={272} />
+                  <line x1={100} y1={245} x2={136} y2={245} />
+                </g>
+                <rect x={92} y={276} width={52} height={5} rx={2} fill="#c9d4e8" opacity=".55" />
+              </g>
+              <rect x={-24} y={452} width={176} height={20} fill="#151c33" />
+              <path d="M-24,472 Q40,454 152,472 L152,492 L-24,492 Z" fill="url(#hk-snowBank)" opacity=".6" />
+              <rect x={-24} y={72} width={176} height={420} fill="url(#hk-houseShade)" />
+            </g>
+
+            {/* the house front, right of the menorah */}
+            <rect x={952} y={0} width={248} height={760} fill="url(#hk-houseWall)" />
+            <g stroke="#8f7957" strokeWidth={1.6} opacity=".22">
+              <line x1={952} y1={54} x2={1200} y2={54} />
+              <line x1={952} y1={116} x2={1200} y2={116} />
+              <line x1={952} y1={330} x2={1200} y2={330} />
+              <line x1={952} y1={408} x2={1200} y2={408} />
+              <line x1={952} y1={560} x2={1200} y2={560} />
+              <line x1={1092} y1={0} x2={1092} y2={150} />
+              <line x1={1020} y1={150} x2={1020} y2={330} />
+            </g>
+            {/* the eave over the house, a dark band of shelter */}
+            <rect x={940} y={0} width={260} height={16} fill="#5a3d22" />
+            <path d="M940,0 L1200,0 L1200,7 Q1130,15 1060,7 Q995,1 940,9 Z" fill="#eef4ff" opacity=".85" />
+            <rect x={940} y={16} width={260} height={6} fill="#3a2716" opacity=".45" />
+            {/* a warm upper window over the door, so the facade is inhabited */}
+            <g>
+              <rect x={1008} y={36} width={122} height={86} rx={3} fill="rgba(0,0,0,.22)" />
+              <rect x={1011} y={33} width={116} height={82} rx={2} fill="url(#hk-casing)" stroke={WOOD_DARK} strokeWidth={2.4} />
+              <rect x={1017} y={39} width={104} height={70} fill="#3a2a1a" />
+              <rect x={1020} y={42} width={98} height={64} fill="#f2c781" />
+              <rect x={1020} y={42} width={98} height={22} fill="#ffe3ab" opacity=".6" />
+              <g stroke="#6b4a2a" strokeWidth={3.2}>
+                <line x1={1069} y1={42} x2={1069} y2={106} />
+                <line x1={1020} y1={74} x2={1118} y2={74} />
+              </g>
+              <rect x={1023} y={45} width={16} height={61} fill="#fff" opacity=".1" />
+              <rect x={1005} y={115} width={128} height={8} rx={2} fill="url(#hk-sill)" stroke={WOOD_DARK} strokeWidth={1.8} />
+              <path d="M1005,115 Q1040,109 1072,114 Q1104,119 1133,115 L1133,120 L1005,120 Z" fill="#f4f8ff" opacity=".65" />
+              <ellipse cx={1069} cy={128} rx={72} ry={16} fill="url(#hk-warmSpill)" opacity=".16" />
+            </g>
+
+            {/* the warm doorway: a reveal, a lit room and an open leaf */}
+            <rect x={992} y={176} width={196} height={524} fill="#4a3120" />
+            <rect x={1000} y={182} width={164} height={518} fill="url(#hk-doorGlow)" />
+            <rect x={1000} y={182} width={164} height={70} fill="#3a2514" opacity=".34" />
+            <ellipse cx={1052} cy={440} rx={104} ry={250} fill="url(#hk-doorHalo)" />
+            {/* the room inside: a pendant and a low console, softly out of focus */}
+            <g opacity=".72">
+              <line x1={1052} y1={182} x2={1052} y2={300} stroke="#6b4a2a" strokeWidth={2.2} />
+              <path d="M1032,300 L1072,300 L1080,322 L1024,322 Z" fill="#b9813f" stroke="#6b4a2a" strokeWidth={2} />
+              <ellipse cx={1052} cy={330} rx={34} ry={26} fill="url(#hk-lampGlow)" opacity=".8" />
+              <circle cx={1052} cy={326} r={4} fill="#fff2c4" />
+              <rect x={1012} y={642} width={100} height={7} rx={2} fill="#7a4a26" />
+              <rect x={1018} y={649} width={7} height={40} fill="#6b3f20" />
+              <rect x={1099} y={649} width={7} height={40} fill="#6b3f20" />
+            </g>
+            <rect x={1000} y={640} width={164} height={60} fill="#7d4a24" opacity=".28" />
+            {/* the door leaf, swung inward on the right hinge */}
+            <polygon points="1098,196 1148,208 1148,690 1098,676" fill="url(#hk-casing)" stroke={WOOD_DARK} strokeWidth={2.4} />
+            <polygon points="1104,216 1142,225 1142,320 1104,314" fill="#8d5a2b" stroke="#5a3a1d" strokeWidth={1.6} />
+            <polygon points="1104,338 1142,345 1142,462 1104,458" fill="#8d5a2b" stroke="#5a3a1d" strokeWidth={1.6} />
+            <polygon points="1104,480 1142,484 1142,612 1104,610" fill="#8d5a2b" stroke="#5a3a1d" strokeWidth={1.6} />
+            <rect x={1102} y={196} width={3} height={494} fill="#e6c28b" opacity=".35" />
+            <circle cx={1111} cy={430} r={5.5} fill="#efe0b4" stroke="#5a3a1d" strokeWidth={1.6} />
+            <rect x={1098} y={196} width={50} height={494} fill="url(#hk-houseShade)" opacity=".4" />
+            {/* lintel and posts, with a bevel on the near edge */}
+            <rect x={966} y={148} width={216} height={32} rx={4} fill="url(#hk-casing)" stroke={WOOD_DARK} strokeWidth={2.5} />
+            <rect x={970} y={152} width={208} height={5} rx={2.5} fill="#e6c28b" opacity=".55" />
+            <rect x={966} y={176} width={34} height={518} fill="url(#hk-casing)" stroke={WOOD_DARK} strokeWidth={2.5} />
+            <rect x={970} y={182} width={5} height={510} fill="#e6c28b" opacity=".35" />
+            <rect x={1148} y={176} width={40} height={518} fill="url(#hk-casing)" stroke={WOOD_DARK} strokeWidth={2.5} />
+            <rect x={1152} y={182} width={6} height={510} fill="#e6c28b" opacity=".3" />
+            {/* the mezuzah, high on the far post — the right of those walking in */}
+            <g data-mezuzah transform="rotate(-12 1172 240)">
+              <rect x={1160} y={210} width={24} height={60} rx={5} fill="rgba(0,0,0,.22)" />
+              <rect x={1163} y={213} width={18} height={54} rx={4.5} fill="#3d2c1c" stroke="#241708" strokeWidth={2.2} />
+              <rect x={1168} y={221} width={8} height={38} rx={3.5} fill="#6b4e30" />
+              <rect x={1169.5} y={223} width={2} height={33} rx={1} fill="#d9b06a" opacity=".6" />
+            </g>
+            {/* a cool rim on the near edge, separating house from street */}
+            <rect x={952} y={0} width={4} height={760} fill="#a9c6ee" opacity=".3" />
+            <rect x={952} y={0} width={248} height={760} fill="url(#hk-houseShade)" pointerEvents="none" />
+            {/* snow heaped along the foot of the wall */}
+            <path d="M952,700 L952,688 Q980,678 1010,690 L1040,700 Z" fill="#f4f8ff" opacity=".6" />
+            <path d="M1180,700 L1180,686 Q1194,680 1200,688 L1200,700 Z" fill="#f4f8ff" opacity=".6" />
+
             {/* the near walkway the camera stands on */}
-            <rect x={0} y={700} width={1200} height={60} fill="#b8c3d9" />
-            <rect x={0} y={700} width={1200} height={5} fill="#cdd6e4" />
-            <g stroke="#93a0b8" strokeWidth={2.5} opacity=".8">
+            <rect x={0} y={700} width={1200} height={60} fill="url(#hk-stone)" />
+            <rect x={0} y={700} width={1200} height={5} fill="#e3ebf6" opacity=".8" />
+            <g stroke="#8996b0" strokeWidth={2.5} opacity=".8">
               <line x1={150} y1={700} x2={30} y2={760} />
               <line x1={420} y1={700} x2={385} y2={760} />
               <line x1={690} y1={700} x2={725} y2={760} />
               <line x1={960} y1={700} x2={1090} y2={760} />
             </g>
+            <path d="M0,760 L0,744 Q90,750 150,760 Z" fill="#f4f7ff" opacity=".5" />
+            <path d="M1200,760 L1200,746 Q1120,752 1060,760 Z" fill="#f4f7ff" opacity=".45" />
             {/* the threshold where the door meets the walkway, light spilling out */}
-            <rect x={880} y={742} width={320} height={18} rx={3} fill="#8f6a3d" stroke={WOOD_DARK} strokeWidth={2} />
-            <ellipse cx={1015} cy={738} rx={150} ry={20} fill="url(#hk-warmSpill)" opacity=".55" />
+            <rect x={960} y={736} width={248} height={16} rx={3} fill="url(#hk-sill)" stroke={WOOD_DARK} strokeWidth={2} />
+            <rect x={964} y={738} width={240} height={3} rx={1.5} fill="#f0d7a4" opacity=".6" />
+            <ellipse cx={1050} cy={732} rx={138} ry={22} fill="url(#hk-warmSpill)" opacity=".3" className="hk-halo" />
+
+            {/* the warm pool the menorah stands in — the brightest thing
+                near the child, so the eye lands low and centre */}
+            <ellipse cx={600} cy={560} rx={390} ry={270} fill="url(#hk-warmSpill)" opacity=".18" />
+            <ellipse cx={600} cy={690} rx={210} ry={58} fill="url(#hk-warmSpill)" opacity=".2" />
           </g>
         ) : (
           <g>
-            <rect x={128} y={12} width={944} height={SILL_Y - 12} rx={6} fill="#a9713c" stroke={WOOD_DARK} strokeWidth={3} />
+            {/* storybook drapes on the wall either side of the casing */}
+            <g>
+              <g transform="translate(-34 0)">
+                <rect x={38} y={16} width={86} height={708} rx={8} fill="rgba(0,0,0,.12)" />
+                <path d="M52,16 Q92,24 88,420 Q86,560 98,724 L42,724 Q52,560 50,420 Q48,24 52,16 Z" fill="url(#hk-curtain)" />
+                <path d="M62,20 Q66,300 64,440 Q62,580 70,720" stroke="#7d302e" strokeWidth={3} fill="none" opacity=".45" />
+                <path d="M80,20 Q84,300 82,440 Q80,580 86,720" stroke="#f0a08d" strokeWidth={2.5} fill="none" opacity=".18" />
+                <rect x={44} y={430} width={52} height={9} rx={4.5} fill="#e0b26a" stroke="#8f5a2d" strokeWidth={1.5} />
+              </g>
+              <g transform="translate(1234 0) scale(-1 1)">
+                <rect x={38} y={16} width={86} height={708} rx={8} fill="rgba(0,0,0,.12)" />
+                <path d="M52,16 Q92,24 88,420 Q86,560 98,724 L42,724 Q52,560 50,420 Q48,24 52,16 Z" fill="url(#hk-curtain)" />
+                <path d="M62,20 Q66,300 64,440 Q62,580 70,720" stroke="#7d302e" strokeWidth={3} fill="none" opacity=".45" />
+                <path d="M80,20 Q84,300 82,440 Q80,580 86,720" stroke="#f0a08d" strokeWidth={2.5} fill="none" opacity=".18" />
+                <rect x={44} y={430} width={52} height={9} rx={4.5} fill="#e0b26a" stroke="#8f5a2d" strokeWidth={1.5} />
+              </g>
+            </g>
+            <rect x={122} y={4} width={956} height={SILL_Y - 4} rx={6} fill="rgba(0,0,0,.18)" />
+            <rect x={128} y={12} width={944} height={SILL_Y - 12} rx={6} fill="url(#hk-casing)" stroke={WOOD_DARK} strokeWidth={3} />
+            <rect x={134} y={17} width={932} height={5} rx={2.5} fill="#e6c28b" opacity=".6" />
+            <rect x={134} y={SILL_Y - 18} width={932} height={5} rx={2.5} fill="#7d4f26" opacity=".5" />
             <StreetView x={144} y={28} w={912} h={SILL_Y - 34} night={false} door={false} warmSpill={false} people="none" seed={3} />
+            <rect x={144} y={28} width={912} height={SILL_Y - 34} fill="none" stroke="rgba(22,16,26,.42)" strokeWidth={10} />
+            <rect x={147} y={31} width={906} height={SILL_Y - 40} fill="none" stroke="#ffe8bb" strokeWidth={2} opacity=".14" />
             <g stroke={WOOD_DARK} strokeWidth={6}>
               <line x1={448} y1={28} x2={448} y2={SILL_Y - 6} />
               <line x1={752} y1={28} x2={752} y2={SILL_Y - 6} />
               <line x1={144} y1={264} x2={1056} y2={264} />
               <line x1={144} y1={500} x2={1056} y2={500} />
             </g>
-            <g stroke="#c49a63" strokeWidth={2} opacity=".9">
-              <line x1={448} y1={30} x2={448} y2={SILL_Y - 8} />
-              <line x1={752} y1={30} x2={752} y2={SILL_Y - 8} />
-              <line x1={146} y1={264} x2={1054} y2={264} />
-              <line x1={146} y1={500} x2={1054} y2={500} />
+            <g stroke="#d9a967" strokeWidth={2} opacity=".9">
+              <line x1={445} y1={30} x2={445} y2={SILL_Y - 8} />
+              <line x1={749} y1={30} x2={749} y2={SILL_Y - 8} />
+              <line x1={146} y1={261} x2={1054} y2={261} />
+              <line x1={146} y1={497} x2={1054} y2={497} />
             </g>
-            <polygon points="170,712 220,712 260,60 210,60" fill="#fff" opacity=".1" />
+            <polygon points="170,712 220,712 260,60 210,60" fill="#fff" opacity=".12" />
+            <polygon points="1000,712 1036,712 964,30 936,30" fill="#fff" opacity=".06" />
+            <path d="M150,724 Q170,714 196,724 L150,724 Z" fill="#f4f7ff" opacity=".35" />
+            <path d="M1044,724 Q1018,714 996,724 L1044,724 Z" fill="#f4f7ff" opacity=".3" />
           </g>
         )}
 
@@ -285,9 +546,15 @@ export function CloseupScene(props: Props) {
             on its stool. */}
         {spot !== 'door' && (
           <g>
-            <rect x={0} y={SILL_Y} width={STAGE.w} height={10} fill="#c49a63" />
-            <rect x={0} y={SILL_Y + 10} width={STAGE.w} height={16} fill="#8f6a3d" />
-            <ellipse cx={SHAMASH_X} cy={SILL_Y + 8} rx={130} ry={8} fill="rgba(0,0,0,.18)" />
+            <rect x={0} y={SILL_Y} width={STAGE.w} height={4} fill="#e8c894" opacity=".8" />
+            <rect x={0} y={SILL_Y + 4} width={STAGE.w} height={11} rx={3} fill="url(#hk-sill)" />
+            <rect x={0} y={SILL_Y + 15} width={STAGE.w} height={11} fill="#8f6a3d" />
+            <rect x={0} y={SILL_Y + 24} width={STAGE.w} height={4} fill="rgba(0,0,0,.22)" />
+            <g stroke="#7d4f26" strokeWidth={1.5} opacity=".45">
+              <line x1={0} y1={SILL_Y + 9} x2={STAGE.w} y2={SILL_Y + 9} />
+              <line x1={0} y1={SILL_Y + 20} x2={STAGE.w} y2={SILL_Y + 20} />
+            </g>
+            <ellipse cx={SHAMASH_X} cy={SILL_Y + 13} rx={150} ry={9} fill="rgba(0,0,0,.2)" />
           </g>
         )}
 
@@ -295,11 +562,18 @@ export function CloseupScene(props: Props) {
             the menorah stands on it, outdoors */}
         {spot === 'door' && (
           <g data-stool>
-            <ellipse cx={600} cy={754} rx={200} ry={9} fill="rgba(0,0,0,.22)" />
-            <rect x={470} y={712} width={32} height={30} rx={3} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={2} />
-            <rect x={698} y={712} width={32} height={30} rx={3} fill="#8f5a2d" stroke={WOOD_DARK} strokeWidth={2} />
-            <rect x={430} y={739} width={340} height={12} rx={4} fill="#c49a63" stroke={WOOD_DARK} strokeWidth={2.5} />
+            <ellipse cx={600} cy={754} rx={200} ry={9} fill="rgba(0,0,0,.24)" />
+            <rect x={470} y={712} width={32} height={30} rx={3} fill="#7d4f26" stroke={WOOD_DARK} strokeWidth={2} />
+            <rect x={474} y={715} width={5} height={24} fill="#c89a62" opacity=".55" />
+            <rect x={698} y={712} width={32} height={30} rx={3} fill="#7d4f26" stroke={WOOD_DARK} strokeWidth={2} />
+            <rect x={702} y={715} width={5} height={24} fill="#c89a62" opacity=".55" />
+            <rect x={430} y={739} width={340} height={4} fill="#efd5a1" opacity=".75" />
+            <rect x={430} y={743} width={340} height={8} rx={3} fill="url(#hk-sill)" stroke={WOOD_DARK} strokeWidth={2.5} />
             <rect x={430} y={751} width={340} height={8} fill="#8f6a3d" />
+            <g stroke="#7d4f26" strokeWidth={1.5} opacity=".4">
+              <line x1={470} y1={746} x2={730} y2={746} />
+              <line x1={486} y1={750} x2={714} y2={750} />
+            </g>
             <ellipse cx={600} cy={747} rx={80} ry={4} fill="rgba(0,0,0,.18)" />
           </g>
         )}
@@ -313,14 +587,27 @@ export function CloseupScene(props: Props) {
 
         {/* the candle box sits on the ledge: an endless supply of each colour */}
         <g>
-          <rect x={TRAY.x - 6} y={700} width={CANDLE_COLORS.length * 31 + 14} height={38} rx={8} fill="#a9713c" stroke={WOOD_DARK} strokeWidth={2.5} />
-          <rect x={TRAY.x - 6} y={700} width={CANDLE_COLORS.length * 31 + 14} height={8} rx={4} fill="#c49a63" opacity=".8" />
+          {candlePhase && <ellipse cx={trayCx} cy={700} rx={trayW / 2 + 24} ry={54} fill="url(#hk-warmSpill)" opacity=".14" className="hk-tray-glow" />}
+          <ellipse cx={trayCx} cy={744} rx={trayW / 2} ry={8} fill="rgba(0,0,0,.2)" />
+          <rect x={TRAY.x - 6} y={700} width={trayW} height={38} rx={8} fill="url(#hk-trayWood)" stroke={WOOD_DARK} strokeWidth={2.5} />
+          <rect x={TRAY.x - 2} y={703} width={trayW - 8} height={4} rx={2} fill="#f0d7a4" opacity=".6" />
+          <rect x={TRAY.x - 6} y={700} width={trayW} height={38} rx={8} fill="none" stroke="#5a3a1d" strokeWidth={1} opacity=".35" />
+          <g stroke="#7d4f26" strokeWidth={2} opacity=".5">
+            <line x1={TRAY.x - 2} y1={730} x2={TRAY.x - 6 + trayW - 2} y2={730} />
+            {CANDLE_COLORS.map((c, i) => (
+              <line key={c.id} x1={TRAY.x + 1 + i * 31} y1={704} x2={TRAY.x + 1 + i * 31} y2={734} />
+            ))}
+          </g>
           {CANDLE_COLORS.map((c, i) => {
             const x = TRAY.x + 6 + i * 31
             return (
               <g key={c.id}>
+                <rect x={x - 1} y={661} width={22} height={46} rx={8} fill="rgba(0,0,0,.16)" />
                 <rect x={x} y={662} width={20} height={44} rx={7} fill={c.hex} stroke="rgba(0,0,0,.2)" strokeWidth={1.4} />
-                <rect x={x + 3.5} y={668} width={5} height={32} rx={2.5} fill="rgba(255,255,255,.4)" />
+                <rect x={x + 3.5} y={668} width={5} height={32} rx={2.5} fill="rgba(255,255,255,.46)" />
+                <rect x={x + 11} y={668} width={2} height={30} rx={1} fill="rgba(0,0,0,.1)" />
+                <ellipse cx={x + 10} cy={663} rx={9.5} ry={2.4} fill={c.hex} stroke="rgba(0,0,0,.16)" strokeWidth={1} />
+                <ellipse cx={x + 8} cy={662.5} rx={5.5} ry={1.2} fill="#fff" opacity=".28" />
                 <line x1={x + 10} y1={662} x2={x + 10} y2={654} stroke="#3a2a1d" strokeWidth={2.4} strokeLinecap="round" />
               </g>
             )
@@ -330,18 +617,44 @@ export function CloseupScene(props: Props) {
         {/* the matchbox, once every candle is set */}
         {lightPhase && !shamashLit && (
           <g>
-            <circle cx={1052} cy={668} r={54} fill="url(#hk-lampGlow)" className="hk-glow-pulse" />
-            <rect x={976} y={656} width={152} height={46} rx={7} fill="#b8703f" stroke={WOOD_DARK} strokeWidth={2.5} />
-            <rect x={990} y={668} width={124} height={22} rx={5} fill="#d98a55" stroke={WOOD_DARK} strokeWidth={1.8} />
-            {!dragMatch && (
-              <g>
-                <line x1={1016} y1={676} x2={1082} y2={622} stroke="#c49a63" strokeWidth={7} strokeLinecap="round" />
-                <line x1={1016} y1={676} x2={1082} y2={622} stroke="#8f5a2d" strokeWidth={2.4} strokeLinecap="round" />
-                <circle cx={1085} cy={619} r={8} fill="#d94f3d" stroke="#8f2d38" strokeWidth={2} />
-              </g>
-            )}
+            <ellipse cx={1050} cy={706} rx={92} ry={8} fill="rgba(0,0,0,.2)" />
+            <circle cx={1050} cy={668} r={52} fill="url(#hk-lampGlow)" className="hk-glow-pulse" />
+
+            {/* the inner tray slides out of the sleeve's left end */}
+            <rect x={964} y={668} width={26} height={31} rx={4} fill="url(#hk-matchTray)" stroke={WOOD_DARK} strokeWidth={2} />
+            <rect x={968} y={671} width={17} height={2.8} rx={1.4} fill="#f0d7a4" opacity=".5" />
+            <path d="M968,695 H986" stroke="#6b4a2a" strokeWidth={1.6} opacity=".35" />
+
+            {/* the printed paper sleeve */}
+            <rect x={976} y={662} width={152} height={42} rx={5} fill="url(#hk-matchSleeve)" stroke={WOOD_DARK} strokeWidth={2.4} />
+            <rect x={980} y={665} width={144} height={4} rx={2} fill="#fff1cf" opacity=".5" />
+            <rect x={980} y={699} width={144} height={4} fill="rgba(0,0,0,.14)" />
+            <rect x={990} y={669} width={82} height={24} rx={3} fill="#ad403b" stroke="#7d2b2b" strokeWidth={1} />
+            <rect x={994} y={672} width={74} height={2.4} rx={1.2} fill="#f0b19a" opacity=".5" />
+            <rect x={994} y={687} width={74} height={2.4} rx={1.2} fill="#6f2323" opacity=".55" />
+            <path d="M1031,674 C1036,679 1036,684 1031,690 C1026,684 1026,679 1031,674 Z" fill="#f3d493" opacity=".85" />
+            <path d="M1031,678 C1033.5,681 1033.5,684 1031,687 C1028.5,684 1028.5,681 1031,678 Z" fill="#ad403b" opacity=".8" />
+            {/* striker strip along the front edge, with a gritty grain */}
+            <rect x={980} y={694} width={144} height={8} rx={2.5} fill="#3b3126" />
+            <g fill="#8b7a62" opacity=".55">
+              {Array.from({ length: 18 }, (_, k) => (
+                <circle key={k} cx={985 + k * 8} cy={698} r={0.85} />
+              ))}
+            </g>
+            <rect x={980} y={694} width={144} height={1.6} rx={0.8} fill="#cbb48a" opacity=".25" />
+
+            {!dragMatch && <Match from={{ x: 1016, y: 676 }} to={{ x: 1085, y: 619 }} />}
           </g>
         )}
+
+        {/* the candles' warm light gathers on the ledge as more wicks catch */}
+        {litCount > 0 && (
+          <g>
+            <ellipse cx={600} cy={520} rx={380} ry={230} fill="url(#hk-candleHalo)" opacity={0.12 + litCount * 0.05} className="hk-halo" />
+            <ellipse cx={600} cy={SILL_Y + 4} rx={250} ry={16} fill="url(#hk-warmSpill)" opacity={0.18 + litCount * 0.04} />
+          </g>
+        )}
+        <ellipse cx={SHAMASH_X} cy={SILL_Y + 2} rx={72} ry={7} fill="rgba(0,0,0,.22)" />
 
         {/* the menorah. While the shamash itself is being carried, its cup
             shows empty — the child is holding the lit candle. While it
@@ -358,12 +671,52 @@ export function CloseupScene(props: Props) {
           burning={burning}
         />
 
+        {/* a newly seated candle sends out one soft ring of heat */}
+        {branchColors.map((color, i) =>
+          color ? (
+            <g key={`seat-${i}-${color}`} className="hk-seat" pointerEvents="none">
+              <ellipse cx={CUP_X[i]} cy={574} rx={24} ry={8} fill="none" stroke="#ffd79a" strokeWidth={2.5} opacity={0} />
+            </g>
+          ) : null,
+        )}
+        {shamashColor && (
+          <g key={`seat-shamash-${shamashColor}`} className="hk-seat" pointerEvents="none">
+            <ellipse cx={SHAMASH_X} cy={461} rx={27} ry={9} fill="none" stroke="#ffd79a" strokeWidth={2.5} opacity={0} />
+          </g>
+        )}
+
+        {/* while a candle is in hand, the cups glow faintly as landing places,
+            and the nearest one warms — the same for every cup, so the puzzle
+            stays a puzzle */}
+        {candlePhase && dragCandle && (
+          <g pointerEvents="none">
+            {CUP_X.map((x, i) => (
+              <g key={`hover-${i}`}>
+                <ellipse cx={x} cy={574} rx={26} ry={9} fill="url(#hk-warmSpill)" opacity={hoverCup === i ? 0.5 : 0.16} style={{ transition: 'opacity .12s ease' }} />
+                <ellipse cx={x} cy={574} rx={19} ry={6.5} fill="none" stroke="#ffe0a8" strokeWidth={2.4} opacity={hoverCup === i ? 0.95 : 0.28} style={{ transition: 'opacity .12s ease' }} />
+              </g>
+            ))}
+            <ellipse cx={SHAMASH_X} cy={461} rx={30} ry={10} fill="url(#hk-warmSpill)" opacity={hoverCup === 8 ? 0.55 : 0.16} style={{ transition: 'opacity .12s ease' }} />
+            <ellipse cx={SHAMASH_X} cy={461} rx={22} ry={7} fill="none" stroke="#ffe0a8" strokeWidth={2.4} opacity={hoverCup === 8 ? 0.95 : 0.28} style={{ transition: 'opacity .12s ease' }} />
+          </g>
+        )}
+
+        {/* the match is carried toward a known goal: the shamash wick breathes */}
+        {dragMatch && (
+          <g className="hk-target" pointerEvents="none">
+            <circle cx={SHAMASH_X} cy={344} r={30} fill="url(#hk-lampGlow)" opacity=".55" />
+            <circle cx={SHAMASH_X} cy={344} r={17} fill="none" stroke="#ffe3a0" strokeWidth={2} opacity=".65" />
+          </g>
+        )}
+
         {/* the ember on the wick that may catch next — it stays lit while the
             shamash is carried, because it is the target */}
         {nextWick !== null && lightPhase && shamashLit && (
           <g className="hk-ember">
+            <circle cx={CUP_X[nextWick]} cy={462} r={20} fill="url(#hk-lampGlow)" opacity=".8" />
             <circle cx={CUP_X[nextWick]} cy={462} r={12} fill="url(#hk-lampGlow)" />
             <circle cx={CUP_X[nextWick]} cy={462} r={4.5} fill="#ff9d2e" />
+            <circle cx={CUP_X[nextWick]} cy={461} r={2} fill="#ffe8a8" />
           </g>
         )}
 
@@ -371,9 +724,9 @@ export function CloseupScene(props: Props) {
         {reject && !burning && (
           <g key={`rej-${reject.id}`} className="hk-reject">
             {reject.cup === 8 ? (
-              <rect x={SHAMASH_X - 9} y={348} width={18} height={112} rx={7} fill="rgba(255,255,255,.55)" stroke="rgba(0,0,0,.18)" strokeWidth={1.4} />
+              <rect x={SHAMASH_X - 9} y={348} width={18} height={112} rx={7} fill="rgba(255,255,255,.58)" stroke="rgba(0,0,0,.18)" strokeWidth={1.4} />
             ) : (
-              <rect x={CUP_X[reject.cup] - 9} y={485} width={18} height={88} rx={7} fill="rgba(255,255,255,.55)" stroke="rgba(0,0,0,.18)" strokeWidth={1.4} />
+              <rect x={CUP_X[reject.cup] - 9} y={485} width={18} height={88} rx={7} fill="rgba(255,255,255,.58)" stroke="rgba(0,0,0,.18)" strokeWidth={1.4} />
             )}
           </g>
         )}
@@ -381,27 +734,25 @@ export function CloseupScene(props: Props) {
         {/* smoke where the shamash touched the wrong wick */}
         {puff && (
           <g key={`puff-${puff.id}`} className="hk-puff">
+            <circle cx={CUP_X[puff.cup]} cy={468} r={10} fill="#c3c9d4" opacity=".55" />
             <circle cx={CUP_X[puff.cup]} cy={470} r={7} fill="#c3c9d4" opacity=".85" />
             <circle cx={CUP_X[puff.cup] - 8} cy={478} r={5} fill="#c3c9d4" opacity=".7" />
             <circle cx={CUP_X[puff.cup] + 8} cy={476} r={4} fill="#c3c9d4" opacity=".7" />
+            <circle cx={CUP_X[puff.cup] + 2} cy={460} r={3.5} fill="#dde2ea" opacity=".6" />
           </g>
         )}
 
         {/* a whole candle, carried from the box or lifted off the menorah */}
         {dragCandle && (
-          <g style={{ filter: 'drop-shadow(0 16px 12px rgba(0,0,0,.35))' }}>
+          <g className="hk-drag-lift" style={{ filter: 'drop-shadow(0 16px 12px rgba(0,0,0,.35))' }}>
+            <ellipse cx={dragCandle.x} cy={dragCandle.y + 48} rx={26} ry={7} fill="url(#hk-warmSpill)" opacity=".35" />
             <Candle x={dragCandle.x} baseY={dragCandle.y + 44} h={88} color={dragCandle.color} burning={false} />
           </g>
         )}
 
         {/* the match, carried to the shamash */}
         {dragMatch && (
-          <g>
-            <line x1={dragMatch.x - 60} y1={dragMatch.y + 44} x2={dragMatch.x - 8} y2={dragMatch.y + 6} stroke="#c49a63" strokeWidth={7} strokeLinecap="round" />
-            <line x1={dragMatch.x - 60} y1={dragMatch.y + 44} x2={dragMatch.x - 8} y2={dragMatch.y + 6} stroke="#8f5a2d" strokeWidth={2.4} strokeLinecap="round" />
-            <circle cx={dragMatch.x - 5} cy={dragMatch.y + 2} r={8} fill="#d94f3d" stroke="#8f2d38" strokeWidth={2} />
-            <Flame x={dragMatch.x - 5} y={dragMatch.y - 8} delay={0} />
-          </g>
+          <Match from={{ x: dragMatch.x - 60, y: dragMatch.y + 44 }} to={{ x: dragMatch.x - 5, y: dragMatch.y + 2 }} lit />
         )}
 
         {/* the lit shamash itself, carried to each wick. It tips at an angle
@@ -410,6 +761,7 @@ export function CloseupScene(props: Props) {
             candle catches it is no longer in the child's hand. */}
         {dragShamash && !burning && (
           <g style={{ filter: 'drop-shadow(0 16px 12px rgba(0,0,0,.35))' }}>
+            <ellipse cx={dragShamash.x} cy={dragShamash.y - 65} rx={56} ry={56} fill="url(#hk-candleHalo)" opacity=".55" />
             {(() => {
               const tilt = Math.max(-22, Math.min(22, (dragShamash.x - SHAMASH_X) / 7))
               return (
@@ -446,7 +798,7 @@ export function CloseupScene(props: Props) {
               key={c.id}
               aria-label={c.label}
               onPointerDown={(e) => grabTrayCandle(e, c.hex)}
-              className="absolute touch-none rounded-xl"
+              className="hk-grab absolute touch-none rounded-xl"
               style={{ left: TRAY.x + i * 31, top: 626, width: 26, height: 82, cursor: 'grab' }}
             />
           ))}
@@ -457,7 +809,7 @@ export function CloseupScene(props: Props) {
                 key={i}
                 aria-label={`Candle ${i + 1}`}
                 onPointerDown={(e) => grabSeatedCandle(e, i)}
-                className="absolute touch-none rounded-lg"
+                className="hk-grab absolute touch-none rounded-lg"
                 style={{ left: x - 30, top: 462, width: 60, height: 136, cursor: 'grab' }}
               />
             ) : null,
@@ -466,7 +818,7 @@ export function CloseupScene(props: Props) {
             <div
               aria-label="Shamash candle"
               onPointerDown={(e) => grabSeatedCandle(e, 8)}
-              className="absolute touch-none rounded-lg"
+              className="hk-grab absolute touch-none rounded-lg"
               style={{ left: SHAMASH_X - 44, top: 292, width: 88, height: 196, cursor: 'grab' }}
             />
           )}
@@ -478,7 +830,7 @@ export function CloseupScene(props: Props) {
         <div
           aria-label="Match"
           onPointerDown={grabMatch}
-          className="absolute touch-none rounded-full"
+          className="hk-grab absolute touch-none rounded-full"
           style={{ left: 962, top: 588, width: 170, height: 110, cursor: 'grab' }}
         />
       )}
@@ -488,10 +840,76 @@ export function CloseupScene(props: Props) {
         <div
           aria-label="Lit shamash candle"
           onPointerDown={grabShamash}
-          className="absolute touch-none rounded-lg"
+          className="hk-grab absolute touch-none rounded-lg"
           style={{ left: SHAMASH_X - 48, top: 288, width: 96, height: 200, cursor: 'grab' }}
         />
       )}
     </div>
+  )
+}
+
+/** A wooden match: tapered stick with a grain highlight and a red head.
+ *  `from` is the tail, `to` the head centre; `lit` adds the small flame. */
+function Match({
+  from,
+  to,
+  lit = false,
+}: {
+  from: { x: number; y: number }
+  to: { x: number; y: number }
+  lit?: boolean
+}) {
+  const dx = to.x - from.x
+  const dy = to.y - from.y
+  const len = Math.hypot(dx, dy) || 1
+  const ux = dx / len
+  const uy = dy / len
+  const px = -uy
+  const py = ux
+  const headBase = { x: to.x - ux * 7, y: to.y - uy * 7 }
+  const angle = (Math.atan2(dy, dx) * 180) / Math.PI
+  const body = [
+    `${from.x + px * 2.6},${from.y + py * 2.6}`,
+    `${headBase.x + px * 2.2},${headBase.y + py * 2.2}`,
+    `${headBase.x - px * 2.2},${headBase.y - py * 2.2}`,
+    `${from.x - px * 2.6},${from.y - py * 2.6}`,
+  ].join(' ')
+
+  return (
+    <g style={{ filter: 'drop-shadow(0 3px 3px rgba(0,0,0,.28))' }}>
+      <polygon points={body} fill="url(#hk-matchWood)" stroke="#8d6238" strokeWidth={1.1} strokeLinejoin="round" />
+      <line
+        x1={from.x + px * 1.35}
+        y1={from.y + py * 1.35}
+        x2={headBase.x + px * 1.05}
+        y2={headBase.y + py * 1.05}
+        stroke="#fff0cf"
+        strokeWidth={1.2}
+        strokeLinecap="round"
+        opacity=".7"
+      />
+      <line
+        x1={from.x - px * 1.1}
+        y1={from.y - py * 1.1}
+        x2={headBase.x - px * 1.0}
+        y2={headBase.y - py * 1.0}
+        stroke="#8a5a2e"
+        strokeWidth={1}
+        strokeLinecap="round"
+        opacity=".35"
+      />
+      <ellipse
+        cx={to.x}
+        cy={to.y}
+        rx={7.4}
+        ry={5.9}
+        transform={`rotate(${angle.toFixed(1)} ${to.x} ${to.y})`}
+        fill="#d9393a"
+        stroke="#8f2228"
+        strokeWidth={1.5}
+      />
+      <ellipse cx={to.x - 1.8} cy={to.y - 1.6} rx={2.5} ry={1.6} fill="#f68a77" opacity=".75" />
+      {lit && <Flame x={to.x} y={to.y - 10} delay={0} />}
+    </g>
   )
 }
