@@ -527,3 +527,652 @@ body {
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------ Pesach */
+
+/* The room at night: everything is near-black except a hole of candlelight
+   around the pointer. Both layers read --lx / --ly, set on the stage as raw
+   pixels, so moving the light never goes through React. */
+.ps-dark {
+  --hole: 252px;
+  background: rgba(3, 4, 9, 0.962);
+  -webkit-mask-image: radial-gradient(
+    circle var(--hole) at var(--lx, 50%) var(--ly, 50%),
+    transparent 0 54%,
+    rgba(0, 0, 0, 0.32) 69%,
+    rgba(0, 0, 0, 0.86) 84%,
+    #000 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--hole) at var(--lx, 50%) var(--ly, 50%),
+    transparent 0 54%,
+    rgba(0, 0, 0, 0.32) 69%,
+    rgba(0, 0, 0, 0.86) 84%,
+    #000 100%
+  );
+  pointer-events: none;
+}
+
+.ps-glow {
+  background: radial-gradient(
+    circle 238px at var(--lx, 50%) var(--ly, 50%),
+    rgba(255, 213, 140, 0.34),
+    rgba(255, 166, 70, 0.15) 48%,
+    rgba(255, 150, 60, 0.05) 70%,
+    transparent 84%
+  );
+  pointer-events: none;
+}
+
+/* On a small home-page card the candle needs to show more of the room than it
+   does in play, or the card simply reads as a black rectangle. */
+.ps-preview .ps-dark {
+  --hole: 540px;
+  background: rgba(3, 4, 9, 0.84);
+}
+
+.ps-preview .ps-glow {
+  background: radial-gradient(
+    circle 430px at var(--lx, 50%) var(--ly, 50%),
+    rgba(255, 209, 130, 0.26),
+    rgba(255, 166, 70, 0.1) 46%,
+    rgba(255, 150, 60, 0.03) 68%,
+    transparent 84%
+  );
+}
+
+.ps-preview .ps-cursor svg {
+  transform: scale(0.72);
+  transform-origin: 80px 20px;
+}
+
+/* Liftable furniture gives a small warm shimmer under the candle, so a child
+   can tell the difference between scenery and something worth touching. */
+.ps-cover-button:not(:disabled):hover svg,
+.ps-cover-button:not(:disabled):focus-visible svg {
+  filter: brightness(1.12) drop-shadow(0 0 9px rgba(255, 202, 122, 0.4));
+}
+
+/* the candle and feather that replace the pointer */
+.ps-cursor {
+  position: absolute;
+  left: var(--lx, 50%);
+  top: var(--ly, 50%);
+  width: 0;
+  height: 0;
+  z-index: 42;
+  pointer-events: none;
+}
+
+/* the exact pointer point: a small warm reticle between feather and candle */
+.ps-aim {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.92;
+  transition:
+    transform 180ms ease,
+    opacity 180ms ease,
+    filter 180ms ease,
+    --ps-aim 180ms ease;
+}
+
+.ps-stage:has(.ps-cover-button:not(:disabled):hover) .ps-aim,
+.ps-stage:has(.ps-food-button:hover) .ps-aim,
+.ps-stage:has(.ps-cover-button:not(:disabled):focus-visible) .ps-aim,
+.ps-stage:has(.ps-food-button:focus-visible) .ps-aim {
+  --ps-aim: #fff2c9;
+  opacity: 1;
+  transform: scale(0.8);
+  filter: drop-shadow(0 0 6px rgba(255, 215, 140, 0.75));
+}
+
+.ps-feather {
+  transform-box: fill-box;
+  transform-origin: 15% 95%;
+  animation: ps-feather-sway 3.4s ease-in-out infinite;
+}
+
+@keyframes ps-feather-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+}
+
+.ps-candle-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 92%;
+  animation: ps-candle-flicker 0.85s ease-in-out infinite;
+}
+
+@keyframes ps-candle-flicker {
+  0%,
+  100% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  35% {
+    transform: scale(1.08, 0.93) skewX(2deg);
+  }
+  70% {
+    transform: scale(0.93, 1.09) skewX(-2.5deg);
+  }
+}
+
+.ps-cursor--sweep .ps-feather {
+  animation: ps-feather-sweep 0.55s ease-in-out 2;
+}
+
+@keyframes ps-feather-sweep {
+  0%,
+  100% {
+    transform: rotate(-2deg) translateY(0);
+  }
+  35% {
+    transform: rotate(-38deg) translate(-16px, 6px);
+  }
+  70% {
+    transform: rotate(18deg) translate(10px, -4px);
+  }
+}
+
+/* each room arrives through the blackout */
+.ps-room-in {
+  animation: ps-room-in 0.6s ease-out both;
+}
+
+@keyframes ps-room-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ps-blackout {
+  background: #05040a;
+  animation: ps-blackout 0.55s ease-in forwards;
+}
+
+@keyframes ps-blackout {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* the ten crumbs found so far */
+.ps-board {
+  background:
+    linear-gradient(180deg, rgba(74, 49, 29, 0.94), rgba(35, 22, 13, 0.96)),
+    repeating-linear-gradient(90deg, rgba(255, 220, 160, 0.04) 0 1px, transparent 1px 7px);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(224, 178, 103, 0.5),
+    inset 0 1px 0 rgba(255, 239, 204, 0.22),
+    0 10px 22px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(20, 12, 6, 0.8);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.ps-crumb {
+  width: 21px;
+  height: 15px;
+  border-radius: 45% 55% 50% 50% / 60% 60% 40% 40%;
+  background: rgba(255, 228, 184, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 235, 200, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+  transform: rotate(-8deg);
+  transition:
+    background 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
+}
+
+.ps-crumb:nth-child(even) {
+  transform: rotate(7deg);
+}
+
+.ps-crumb--found {
+  background: linear-gradient(180deg, #ffe0a6, #e0a24e 58%, #b57531);
+  box-shadow:
+    0 0 11px rgba(255, 190, 100, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  transform: rotate(0deg) scale(1.06);
+  animation: ps-crumb-fill 0.45s ease-out;
+}
+
+/* sound and restart: small brass-and-walnut medallions */
+.ps-control {
+  color: #f4dfb5;
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 238, 199, 0.18), transparent 42%),
+    linear-gradient(160deg, #4a3120, #24160d);
+  border: 1.5px solid rgba(222, 176, 105, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 207, 0.22),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.4),
+    0 8px 18px rgba(0, 0, 0, 0.45);
+  outline: none;
+}
+
+.ps-control:hover {
+  color: #fff3d6;
+  border-color: rgba(255, 214, 148, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 220, 0.28),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.35),
+    0 0 14px rgba(255, 195, 104, 0.25),
+    0 8px 18px rgba(0, 0, 0, 0.45);
+}
+
+.ps-control:focus-visible {
+  outline: 2.5px solid #ffd88c;
+  outline-offset: 3px;
+}
+
+@keyframes ps-crumb-fill {
+  0% {
+    transform: scale(0.4) rotate(-30deg);
+  }
+  60% {
+    transform: scale(1.25) rotate(4deg);
+  }
+  100% {
+    transform: scale(1.06) rotate(0deg);
+  }
+}
+
+/* uncovering food */
+.ps-reveal {
+  animation: ps-food-pop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes ps-food-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.55);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.09);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ps-food-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ps-food-art--nudge {
+  animation: ps-food-nudge 0.6s ease-in-out;
+}
+
+@keyframes ps-food-nudge {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  18% {
+    transform: translateX(-6px) rotate(-4deg);
+  }
+  38% {
+    transform: translateX(6px) rotate(4deg);
+  }
+  58% {
+    transform: translateX(-4px) rotate(-2deg);
+  }
+  78% {
+    transform: translateX(3px) rotate(1deg);
+  }
+}
+
+.ps-snack-ring {
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  border: 3px solid rgba(253, 191, 93, 0.85);
+  animation: ps-snack-ring 0.9s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes ps-snack-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.65);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+.ps-snack-spark {
+  position: absolute;
+  left: 50%;
+  top: -16px;
+  width: 9px;
+  height: 9px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: #ffd691;
+  box-shadow: 0 0 10px 3px rgba(255, 190, 100, 0.6);
+  animation: ps-snack-spark 0.8s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes ps-snack-spark {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.4);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20px) scale(1.2);
+  }
+}
+
+.ps-snack-halo {
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 196, 99, 0.42), transparent 70%);
+  animation: ps-snack-halo 0.9s ease-out forwards;
+}
+
+@keyframes ps-snack-halo {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+/* dust where a cover hid nothing */
+.ps-dust {
+  position: absolute;
+  border-radius: 50%;
+  animation: ps-dust 0.8s ease-out forwards;
+}
+
+@keyframes ps-dust {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.4);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px) scale(1.15);
+  }
+}
+
+/* finding the piece: check, feather sweep, crumbs in the air */
+.ps-check {
+  display: grid;
+  place-items: center;
+  color: #dcf8c8;
+  font-size: 68px;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow:
+    0 3px 0 rgba(24, 70, 24, 0.7),
+    0 0 24px rgba(140, 235, 120, 0.6);
+  animation: ps-check 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes ps-check {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-18deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.18) rotate(4deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.ps-sweep-feather {
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: 65% 25%;
+  animation: ps-sweep-brush 0.75s ease-in-out both;
+}
+
+@keyframes ps-sweep-brush {
+  0% {
+    opacity: 0;
+    transform: translate(18px, -14px) rotate(-28deg);
+  }
+  25% {
+    opacity: 1;
+  }
+  55% {
+    transform: translate(-10px, 6px) rotate(14deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-26px, -18px) rotate(-8deg);
+  }
+}
+
+.ps-crumb-fly {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e0b06a;
+  box-shadow: 0 0 8px rgba(255, 196, 99, 0.8);
+  animation: ps-crumb-fly 0.7s ease-out forwards;
+}
+
+@keyframes ps-crumb-fly {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fx, -18px), -58px) scale(1.1);
+  }
+}
+
+.ps-crumb-fly:nth-child(3) {
+  --fx: 22px;
+}
+
+.ps-crumb-fly:nth-child(4) {
+  --fx: -34px;
+}
+
+.ps-crumb-fly:nth-child(5) {
+  --fx: 38px;
+}
+
+.ps-crumb-fly:nth-child(6) {
+  --fx: 2px;
+}
+
+.ps-food-button--swept {
+  animation: ps-food-swept 0.9s ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes ps-food-swept {
+  0% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.14) rotate(-7deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-30px, -46px) scale(0.3) rotate(-26deg);
+  }
+}
+
+/* the morning fire */
+.ps-finale-food {
+  animation: ps-burn 4.2s ease-in both;
+}
+
+@keyframes ps-burn {
+  0% {
+    opacity: 1;
+    filter: none;
+    transform: translateY(0) scale(1);
+  }
+  55% {
+    opacity: 0.95;
+    filter: brightness(0.5) sepia(0.8) saturate(2.4);
+    transform: translateY(-4px) scale(0.94);
+  }
+  100% {
+    opacity: 0;
+    filter: brightness(0.08) sepia(1) saturate(3);
+    transform: translateY(-18px) scale(0.42);
+  }
+}
+
+.ps-fire-grow {
+  animation: ps-fire-grow 1.4s cubic-bezier(0.2, 0.8, 0.3, 1) 0.25s both;
+  transform-box: view-box;
+}
+
+@keyframes ps-fire-grow {
+  0% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ps-flame {
+  animation: ps-flame-flicker 0.7s ease-in-out infinite alternate;
+  transform-box: view-box;
+}
+
+@keyframes ps-flame-flicker {
+  0% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  50% {
+    transform: scale(1.07, 0.93) skewX(2.5deg);
+  }
+  100% {
+    transform: scale(0.93, 1.09) skewX(-2.5deg);
+  }
+}
+
+.ps-spark {
+  animation: ps-spark 1.9s ease-out infinite;
+}
+
+@keyframes ps-spark {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-130px) scale(0.25);
+  }
+}
+
+.ps-smoke {
+  animation: ps-smoke 5.5s ease-in-out infinite;
+}
+
+@keyframes ps-smoke {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  35% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40px) scaleX(1.15);
+  }
+}
+
+.ps-finale-glow {
+  background: radial-gradient(circle at 50% 60%, rgba(255, 180, 80, 0.34), transparent 66%);
+  animation: ps-finale-pulse 2.8s ease-in-out infinite;
+}
+
+@keyframes ps-finale-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-cursor,
+  .ps-feather,
+  .ps-candle-flame,
+  .ps-room-in,
+  .ps-check,
+  .ps-sweep-feather,
+  .ps-crumb-fly,
+  .ps-finale-food,
+  .ps-fire-grow,
+  .ps-flame,
+  .ps-spark,
+  .ps-smoke,
+  .ps-finale-glow,
+  .ps-reveal {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .ps-aim {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import Home from './Home'
 import HanukkahGame from './hanukkah/HanukkahGame'
+import PesachGame from './pesach/PesachGame'
 import './styles.css'
 
 function Root() {
@@ -16,6 +17,7 @@ function Root() {
 
   if (hash === '#/sukkah') return <App />
   if (hash === '#/hanukkah') return <HanukkahGame />
+  if (hash === '#/pesach') return <PesachGame />
   return <Home />
 }
 

@@ -24,6 +24,13 @@ a faint ember. Night eight lit, the view returns to the room: snow,
 the street in the dark, neighbours stopping at the window, and a synthesised
 Maoz Tzur.
 
+**Find the Chametz** — the bedikas chametz game. Ten dark rooms at night:
+a candle and feather follow the pointer and light a small circle around it.
+Lift the cushion, open the drawer, look under the coat. One piece of chametz
+is hidden in each room, among empty spots and kosher-for-Pesach food that is
+only a snack. The hiding places are shuffled on every play. After the tenth
+piece comes morning: the collected chametz is burned outside.
+
 ## Run it
 
 ```bash
@@ -35,10 +42,10 @@ npm run dev        # http://localhost:5173
 
 ## How it is put together
 
-Both games share one skeleton: a fixed 1200×760 stage scaled as a whole to
-the viewport (layout and hit-testing math live in one coordinate space), a
-wordless green/amber/red feedback vocabulary, and a synthesised WebAudio
-sound engine with no audio files.
+All three games share one skeleton: a fixed 1200×760 stage scaled as a whole
+to the viewport (layout and hit-testing math live in one coordinate space), a
+wordless feedback vocabulary, and a synthesised WebAudio sound engine with no
+audio files.
 
 ### Build a Sukkah
 
@@ -62,9 +69,22 @@ sound engine with no audio files.
 | `src/hanukkah/CloseupScene.tsx` | The zoomed-in spot: the candle box, the match, the whole lit shamash whose flame lights each wick on touch, generous drag zones, the ghost-candle rejection and the smoke puff. |
 | `src/hanukkah/HanukkahGame.tsx` | The state machine: place → zoom → eight nights of candles → finale. Restart returns the whole game to the opening room at night one. |
 
-`src/lib/sound.ts` serves both games; the Hanukkah additions are the candle
-"tok", the match strike (filtered noise), the flame catch, and the whole
-first verse of Maoz Tzur, transcribed note for note.
+### Find the Chametz
+
+| File | What it does |
+| --- | --- |
+| `src/pesach/layout.ts` | Ten rooms in a fixed 1200×760 space: spot geometry, cover and lift per hiding place, palettes. **The content is here too:** the twenty foods (ten chametz, ten kosher) and which ones each room can deal. |
+| `src/pesach/RoomArt.tsx` | The shared room shell and furniture for nine rooms. |
+| `src/pesach/CarRoom.tsx` | The cutaway side view of the car, the last room. |
+| `src/pesach/FoodArt.tsx` | One 100×100 drawing per food. Chametz and non-chametz share the style; the difference is knowledge. |
+| `src/pesach/Covers.tsx` | Every movable cover: cushions, drawers, cabinet doors, fridge, oven, bins, rugs, clothes, food containers. |
+| `src/pesach/CandleCursor.tsx` | The candle-and-feather pointer. The ring is the exact hit point, with the tools balanced below it and the light centred on the search. |
+| `src/pesach/PesachGame.tsx` | The state machine: deal a room, lift covers, reveal food, sweep up the chametz, blackout to the next room, finale. |
+| `src/pesach/Finale.tsx` | Morning: the ten collected pieces on the biur chametz fire. |
+| `src/home/PesachPreview.tsx` | The living-room-at-night preview on the home card. |
+
+`src/lib/sound.ts` serves all three games; the Pesach additions are the cover
+knock, the empty-spot tap, the feather sweep and the fire whoosh.
 
 ## Design rules we are deliberately keeping
 
@@ -82,21 +102,27 @@ first verse of Maoz Tzur, transcribed note for note.
   balcony's shadow — schach under it is wrong. The menorah teaches by street
   light — the openings glow, and what glows is where it belongs. In the
   finale the lesson closes its own loop: the neighbours stand exactly where
-  the child put the light.
+  the child put the light. The chametz game teaches by the candle: the dark
+  is the search, and the morning fire is the ending.
 - **The ritual is the reward.** No stars, no stickers. Night eight ends with
-  the room going dark, the street outside, and the melody.
+  the room going dark, the street outside, and the melody. The tenth piece
+  of chametz ends with the quiet morning and the fire.
 
 ## Known gaps in these prototypes
 
-- Both games' art is hand-drawn placeholder SVG, good enough to test with
-  kids but not final commissioned illustration.
+- All three games' art is hand-drawn placeholder SVG, good enough to test
+  with kids but not final commissioned illustration.
 - With no words there is nothing that explains *why* something is wrong. If
   that teaching turns out to be needed, the right place for it is
   voice-over, not text on screen.
 - No tap-to-place fallback yet (drag only) in the sukkah game. The menorah
   game is now drag throughout too — candle, match, shamash — which finally
   feels right, but kids with fine-motor difficulty will want a tap fallback
-  everywhere before this ships.
+  everywhere before this ships. The chametz game is click/tap throughout,
+  but its small covers and the moving candle still ask for some pointer
+  precision.
+- The chametz game deals a fresh shuffle on every play but does not save a
+  half-finished run; closing the tab starts the ten rooms again.
 - The menorah game's session is always all eight nights in a row — the
   corner counter just says which night it is, *n* + 1 for the candles plus
   the shamash — but there is no way to jump to a night, no "just tonight"
@@ -105,8 +131,8 @@ first verse of Maoz Tzur, transcribed note for note.
 
 ## Halachic review still needed
 
-Every content decision in both games should be checked by a rav before this
-goes anywhere public. For the sukkah game, in particular:
+Every content decision in all three games should be checked by a rav before
+this goes anywhere public. For the sukkah game, in particular:
 
 - minimum wall count and how the slot count implies it
 - whether a whole log is the right example of kosher schach
@@ -126,3 +152,16 @@ And for the menorah game:
   lifting the whole lit shamash to the candles left to right) — and whether
   a child carrying that to a real menorah needs any caveat the game does
   not model
+
+And for the chametz game:
+
+- the search is ten rooms with one piece in each, which is a game convention
+  rather than a model of a real bedikah; make sure that simplification and
+  the single candle-and-feather search read correctly for the age group
+- no berachah or bittul formula is shown or spoken. That is deliberate
+  wordlessness, but it is a content decision worth confirming.
+- the food set is ten clear chametz foods and ten clear kosher-for-Pesach
+  foods with no kitniyot; confirm the choices
+- the morning is a bonfire of the ten collected pieces. Check that burning
+  them together, without a bittul step, is an acceptable simplification for
+  children

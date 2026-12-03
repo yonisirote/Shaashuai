@@ -149,6 +149,65 @@ export const sfx = {
     })
   },
 
+  // ------------------------------------------------------------ Pesach
+
+  /**
+   * A hiding place is moved. Fabric rustles; wood and metal knock and creak.
+   * The kind is passed as a plain string so the sound engine stays independent
+   * of the Pesach layout.
+   */
+  openCover(kind: string) {
+    const soft = [
+      'cushion',
+      'pillow',
+      'blanket',
+      'clothes',
+      'coat',
+      'shoe',
+      'backpack',
+      'cloth',
+      'basket',
+      'rug',
+    ].includes(kind)
+    if (soft) {
+      noise({ freq: 950, at: 0, dur: 0.2, vol: 0.09, q: 0.7 })
+      tone({ freq: 210, at: 0, dur: 0.09, type: 'triangle', vol: 0.05, slideTo: 160 })
+      return
+    }
+    tone({ freq: 190, at: 0, dur: 0.09, type: 'triangle', vol: 0.12, slideTo: 130 })
+    noise({ freq: 1700, at: 0.02, dur: 0.08, vol: 0.05, q: 1.4 })
+    tone({ freq: 430, at: 0.07, dur: 0.16, vol: 0.03, slideTo: 620 })
+  },
+  /** Lifting a cover and finding only dust: a soft empty tap. */
+  nothing() {
+    tone({ freq: 260, at: 0, dur: 0.1, type: 'triangle', vol: 0.06, slideTo: 200 })
+    noise({ freq: 550, at: 0.01, dur: 0.12, vol: 0.025, q: 0.6 })
+  },
+  /** The feather brushes the piece off its shelf and into the bag. */
+  sweep() {
+    noise({ freq: 2900, at: 0, dur: 0.22, vol: 0.1, q: 0.8 })
+    noise({ freq: 1500, at: 0.06, dur: 0.16, vol: 0.05, q: 0.9 })
+    tone({ freq: 660, at: 0.12, dur: 0.14, vol: 0.05, slideTo: 990 })
+  },
+  /** Morning: the ten pieces are burned. A low fire, crackles, a warm chord. */
+  biur() {
+    noise({ freq: 460, at: 0, dur: 1.4, vol: 0.09, q: 0.4 })
+    for (let i = 0; i < 14; i++) {
+      noise({
+        freq: 1500 + ((i * 397) % 2400),
+        at: 0.12 + i * 0.17,
+        dur: 0.05 + (i % 3) * 0.025,
+        vol: 0.045,
+        q: 1.6,
+      })
+    }
+    // A quiet, open major chord — daylight rather than a fanfare.
+    ;[261.63, 329.63, 392, 523.25].forEach((freq, i) => {
+      tone({ freq, at: 0.35 + i * 0.12, dur: 2.1, type: 'triangle', vol: 0.07 })
+    })
+    tone({ freq: 130.81, at: 0.35, dur: 2.6, type: 'sine', vol: 0.05 })
+  },
+
   /**
    * Maoz Tzur, the traditional Ashkenazi melody — the whole first verse,
    * synthesised. Notes and rhythm transcribed from a published score (D major,

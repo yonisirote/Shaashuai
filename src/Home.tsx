@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { HanukkahPreview } from './home/HanukkahPreview'
+import { PesachPreview } from './home/PesachPreview'
 import { ScenePreview } from './home/ScenePreview'
 
 type Game = {
@@ -13,6 +14,7 @@ type Game = {
 const GAMES: Game[] = [
   { href: '#/sukkah', title: 'Build a Sukkah', preview: ScenePreview, accent: 'bg-emerald-500' },
   { href: '#/hanukkah', title: 'Light the Menorah', preview: HanukkahPreview, accent: 'bg-amber-500' },
+  { href: '#/pesach', title: 'Find the Chametz', preview: PesachPreview, accent: 'bg-teal-600' },
 ]
 
 /** Version A: a sky-blue hero. Games sit in a gallery of small cards. */
