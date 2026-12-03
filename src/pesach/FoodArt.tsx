@@ -219,28 +219,39 @@ function render(id: FoodId) {
     case 'matzah':
       return (
         <g {...line}>
-          {/* Ordinary kosher-for-Pesach matzah: a pale, rough sheet with a
-              broken corner and broad scorch marks. Never a round cracker. */}
-          <g transform="rotate(-6 50 54)">
+          {/* A big, pale, rectangular sheet with gridded perforations and
+              straight toasted ridges. No round scorch blobs that could pass
+              for chocolate chips at gameplay size. */}
+          <g transform="rotate(-5 50 54)">
             <path
-              d="M17,30 Q34,25 50,27 Q63,25 71,26 L82,37 L82,51 Q84,66 81,82 Q64,86 48,83 Q32,86 18,81 Q15,64 17,50 Q14,40 17,30 Z"
-              fill="#f4e4ba"
+              d="M13,25 Q30,21 47,23 Q63,21 73,24 L86,35 L86,80 Q67,84 50,82 Q31,85 13,80 Q11,52 13,25 Z"
+              fill="#f2e0b0"
             />
-            <path d="M17,30 Q34,25 50,27 Q63,25 71,26 L74,33 Q62,32 49,34 Q33,32 18,36 Z" fill="#fbf0d0" />
-            <path d="M82,37 L71,40 L75,52" fill="#e2c98f" opacity=".85" />
-            <path d="M17,58 Q34,54 50,56 Q67,54 83,58" fill="none" stroke="#c9ac70" strokeWidth={2.4} opacity=".8" />
-            <path d="M20,70 Q38,67 52,69 Q68,67 80,70" fill="none" stroke="#c9ac70" strokeWidth={2} opacity=".55" />
-            <path d="M29,31 Q27,50 29,80 M49,29 Q51,54 48,83 M69,31 Q71,55 68,80" stroke="#d3b982" strokeWidth={1.5} opacity=".6" />
-            {/* broad scorched blisters, clearly not crisp round holes */}
-            <path d="M31,38 Q26,42 28,49 Q34,53 40,49 Q43,43 38,38 Q35,35 31,38 Z" fill="#a5682e" opacity=".78" />
-            <path d="M47,37 Q42,42 45,48 Q51,52 57,47 Q59,41 54,37 Q50,34 47,37 Z" fill="#8f5423" opacity=".7" />
-            <path d="M35,61 Q30,66 33,73 Q40,78 47,72 Q50,65 44,61 Q40,58 35,61 Z" fill="#9a5c27" opacity=".72" />
-            <path d="M61,55 Q57,60 60,66 Q66,70 72,65 Q74,58 68,54 Q64,51 61,55 Z" fill="#b6763a" opacity=".6" />
-            <path d="M55,62 Q63,66 71,62 M26,44 Q34,48 40,44" fill="none" stroke="#7c451c" strokeWidth={2.2} opacity=".55" />
-            <path d="M24,62 Q26,66 25,71 M62,34 Q64,38 62,42" stroke="#7c451c" strokeWidth={1.6} opacity=".5" />
-            <circle cx={41} cy={44} r={1.2} fill="#5f3514" opacity=".6" />
-            <circle cx={58} cy={62} r={1.1} fill="#5f3514" opacity=".55" />
-            <path d="M70,27 L82,37" stroke="#8a6a3a" strokeWidth={1.8} strokeDasharray="2 3" opacity=".6" />
+            {/* a soft floury patch, with no separate outline of its own */}
+            <path
+              d="M17,30 Q31,26 46,28 Q52,34 50,43 Q34,47 20,44 Q16,37 17,30 Z"
+              fill="#f9edcb"
+              opacity=".7"
+              stroke="none"
+            />
+            {/* toasted edges and thin roller streaks, never round blisters */}
+            <path d="M16,77 Q33,81 50,79 Q67,81 83,78" fill="none" stroke="#d3b77e" strokeWidth={3} opacity=".5" />
+            <path d="M16,28 Q31,24 47,26 Q64,24 77,28" fill="none" stroke="#e6d2a1" strokeWidth={2} opacity=".55" />
+            <path d="M20,41 Q32,37 44,40" fill="none" stroke="#cfb073" strokeWidth={1.6} opacity=".5" />
+            <path d="M33,63 Q44,59 56,62" fill="none" stroke="#c9a96a" strokeWidth={1.4} opacity=".4" />
+            <path d="M56,34 Q65,37 75,34" fill="none" stroke="#d3b57a" strokeWidth={1.3} opacity=".4" />
+            <path d="M58,72 Q67,75 78,71" fill="none" stroke="#c3a267" strokeWidth={1.3} opacity=".4" />
+            {/* rows of characteristic tiny perforations */}
+            {[36, 46, 57, 68].map((y, row) => (
+              <g key={y} fill="#a87f49" opacity=".8" stroke="none">
+                {[24, 36, 48, 60, 72].map((x, i) => (
+                  <circle key={i} cx={x + (row % 2 ? 2 : 0)} cy={y + (i % 2 ? 0.7 : 0)} r={1.05} />
+                ))}
+              </g>
+            ))}
+            {/* a chipped corner and a small edge nick, pale rather than scorched */}
+            <path d="M73,24 L86,35" stroke="#b08a50" strokeWidth={1.7} opacity=".85" />
+            <path d="M13,63 L16,66" stroke="#c3a36b" strokeWidth={1.6} opacity=".6" />
           </g>
         </g>
       )
@@ -281,15 +292,38 @@ function render(id: FoodId) {
     case 'potato':
       return (
         <g {...line}>
-          <ellipse cx={50} cy={54} rx={34} ry={27} fill="#a9773e" transform="rotate(-12 50 54)" />
-          <ellipse cx={50} cy={52} rx={31} ry={24} fill="#bd8a4d" transform="rotate(-12 50 54)" />
-          <path d="M34,40 Q44,34 56,36" stroke="#d9ab6e" strokeWidth={3} fill="none" />
-          {[[36, 48], [52, 40], [64, 54], [44, 62], [58, 66], [30, 58]].map(([x, y], i) => (
-            <g key={i}>
-              <ellipse cx={x} cy={y} rx={3.2} ry={2.2} fill="#8c5c2c" transform={`rotate(${i * 29} ${x} ${y})`} />
-              <circle cx={x} cy={y} r={0.8} fill="#5f3b18" />
-            </g>
-          ))}
+          {/* An earthy, elongated, lumpy tuber. The asymmetric contour and
+              dull skin keep it away from the round chocolate-chip cookie. */}
+          <g transform="rotate(-20 50 53)">
+            <path
+              d="M10,48 C11,41 17,36 25,36 C29,30 36,27 42,30 C48,26 57,27 61,32 C70,32 80,38 84,45 C89,52 86,60 78,63 C72,69 63,72 55,69 C48,73 38,72 33,66 C24,66 16,61 13,55 C11,52 10,50 10,48 Z"
+              fill="#8a5429"
+            />
+            <path
+              d="M15,48 C16,43 21,39 27,39 C31,34 37,32 42,34 C48,31 56,32 59,36 C67,37 76,41 79,47 C82,53 80,58 74,61 C68,66 61,68 55,65 C48,68 40,68 35,63 C28,63 21,59 18,54 C16,52 15,50 15,48 Z"
+              fill="#a9703f"
+            />
+            <path d="M23,42 C30,36 38,34 45,37 C52,33 61,35 66,40" stroke="#c68b54" strokeWidth={3.2} fill="none" opacity=".9" />
+            {/* shallow skin eyes: short grooves with a pale rim, never chips */}
+            <path
+              d="M27,51 q4.4,-2.6 8.2,-.4 M42,38.5 q3.4,-1.6 6.6,.4 M58,53 q4.8,-2.2 8.6,-.2 M36,61.5 q3.6,-1.6 6.8,.2"
+              stroke="#6b411f"
+              strokeWidth={1.8}
+              fill="none"
+              opacity=".9"
+            />
+            <path
+              d="M28.5,54 q4,-1.8 7.2,-.2 M43.5,41.5 q3,-1 5.8,.3 M59.5,56 q4.2,-1.6 7.4,0 M37.5,64.5 q3.2,-1 6,.2"
+              stroke="#cf9459"
+              strokeWidth={1.1}
+              fill="none"
+              opacity=".7"
+            />
+            <path d="M32,47 l1.8,.3 M49,42 l1.5,.2" stroke="#5a351a" strokeWidth={1.5} opacity=".7" />
+            <ellipse cx={31} cy={58} rx={6} ry={2.8} fill="#96602f" opacity=".5" stroke="none" />
+            <ellipse cx={62} cy={43} rx={5} ry={2.4} fill="#96602f" opacity=".42" stroke="none" />
+            <path d="M55,65 C63,67 72,63 76,57 C78,63 72,68 63,69 C58,69 56,67 55,65 Z" fill="#844e25" opacity=".5" stroke="none" />
+          </g>
         </g>
       )
 
@@ -314,9 +348,9 @@ function render(id: FoodId) {
           <path d="M18,74 L34,34 Q50,42 82,36" fill="none" stroke="#f4cf6a" strokeWidth={3} />
           <path d="M18,74 L82,74 L82,66 L18,58 Z" fill="#c9912c" />
           {[[40, 52, 6], [58, 46, 4.4], [68, 60, 5], [48, 64, 3.6], [30, 46, 3.2], [70, 40, 2.8]].map(([x, y, r], i) => (
-            <g key={i}>
-              <circle cx={x} cy={y} r={r} fill="#b07a22" />
-              <circle cx={x + 1.4} cy={y + 1.2} r={r * 0.55} fill="#9a671a" />
+            <g key={i} stroke="none">
+              <circle cx={x} cy={y} r={r} fill="#c08a2a" />
+              <circle cx={x + 1.4} cy={y + 1.2} r={r * 0.55} fill="#a57422" />
             </g>
           ))}
         </g>
@@ -342,14 +376,18 @@ function render(id: FoodId) {
     case 'orange':
       return (
         <g {...line}>
-          <circle cx={50} cy={54} r={32} fill="#e8872e" />
-          <circle cx={48} cy={52} r={30} fill="#f49a3a" />
-          <path d="M34,36 Q26,46 28,58" stroke="#ffbe70" strokeWidth={4} fill="none" />
-          {Array.from({ length: 9 }).map((_, i) => (
-            <circle key={i} cx={50 + Math.cos(i * 2.1) * (12 + (i % 3) * 6)} cy={54 + Math.sin(i * 1.7) * (10 + (i % 4) * 4)} r={1.1} fill="#d97722" />
+          <circle cx={50} cy={54} r={32} fill="#e8761a" />
+          <circle cx={49} cy={52.5} r={29.5} fill="#ff9826" />
+          <path d="M33,37 Q25,46 27,58" stroke="#ffc36e" strokeWidth={4.2} fill="none" opacity=".9" />
+          {/* faint pores, kept lighter than the peel and with no outline */}
+          {[[38, 44], [58, 42], [66, 52], [44, 64], [56, 68], [34, 56], [70, 62], [49, 57]].map(([x, y], i) => (
+            <circle key={i} cx={x} cy={y} r={0.8} fill="#e08a1e" opacity=".5" stroke="none" />
           ))}
-          <path d="M50,22 Q49,15 53,10" fill="none" stroke="#6b4a2a" strokeWidth={2.8} />
-          <path d="M53,14 Q63,8 70,14 Q62,23 53,19 Z" fill="#4f8f49" />
+          <path d="M50,23 Q49,16 53,11" fill="none" stroke="#6b4a2a" strokeWidth={2.8} />
+          {/* clear stem, leaf and calyx silhouette */}
+          <path d="M52,17 Q60,7 72,9 Q71,20 60,23 Q55,24 52,21 Z" fill="#3f8a37" />
+          <path d="M54,20 Q62,14 70,11" fill="none" stroke="#7ab86b" strokeWidth={1.5} opacity=".9" />
+          <path d="M41,23 Q46,19 50,22 Q54,19 59,23 Q50,27 41,23 Z" fill="#4f8f49" />
         </g>
       )
 
