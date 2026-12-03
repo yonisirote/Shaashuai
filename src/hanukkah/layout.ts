@@ -108,13 +108,13 @@ export const WICK = {
 }
 
 export const TRAY = {
-  x: 70,
+  x: 837,
   y: 648,
   /** The nine colour wells: eight branches plus a distinct shamash choice. */
   slot: { w: 28, gap: 4, h: 58 },
 }
 
-export const MATCHBOX = { x: 946, y: 648, w: 178, h: 62 }
+export const MATCHBOX = { x: 70, y: 648, w: 178, h: 62 }
 
 export interface CandleColor {
   id: string

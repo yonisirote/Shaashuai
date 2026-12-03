@@ -283,13 +283,13 @@ export function CloseupScene(props: Props) {
             <stop offset="100%" stopColor="#8a5628" />
           </linearGradient>
           <linearGradient id="hk-matchSleeve" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#f4e2be" />
-            <stop offset="46%" stopColor="#dcc094" />
-            <stop offset="100%" stopColor="#b48a58" />
+            <stop offset="0%" stopColor="#d96b56" />
+            <stop offset="52%" stopColor="#bc4e42" />
+            <stop offset="100%" stopColor="#963a34" />
           </linearGradient>
           <linearGradient id="hk-matchTray" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#c79a63" />
-            <stop offset="100%" stopColor="#8f6231" />
+            <stop offset="0%" stopColor="#ead9b8" />
+            <stop offset="100%" stopColor="#c8aa7c" />
           </linearGradient>
           <linearGradient id="hk-matchWood" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="#b98955" />
@@ -617,33 +617,59 @@ export function CloseupScene(props: Props) {
         {/* the matchbox, once every candle is set */}
         {lightPhase && !shamashLit && (
           <g>
-            <ellipse cx={1050} cy={706} rx={92} ry={8} fill="rgba(0,0,0,.2)" />
-            <circle cx={1050} cy={668} r={52} fill="url(#hk-lampGlow)" className="hk-glow-pulse" />
+            <ellipse cx={170} cy={710} rx={120} ry={9} fill="rgba(0,0,0,.2)" />
+            <circle cx={166} cy={654} r={68} fill="url(#hk-lampGlow)" className="hk-glow-pulse" />
 
-            {/* the inner tray slides out of the sleeve's left end */}
-            <rect x={964} y={668} width={26} height={31} rx={4} fill="url(#hk-matchTray)" stroke={WOOD_DARK} strokeWidth={2} />
-            <rect x={968} y={671} width={17} height={2.8} rx={1.4} fill="#f0d7a4" opacity=".5" />
-            <path d="M968,695 H986" stroke="#6b4a2a" strokeWidth={1.6} opacity=".35" />
+            {/* Light cardboard drawer, pulled well clear of the sleeve. The
+                deep open top exposes a neat stack of red-headed matches. */}
+            <path d="M48 654 L82 633 H192 L158 654 Z" fill="#e4d1ac" stroke="#6e5540" strokeWidth={1.6} strokeLinejoin="round" />
+            <path d="M58 650 L86 638 H176 L153 650 Z" fill="#4b3a2f" />
+            <g stroke="#edc98f" strokeWidth={3.8} strokeLinecap="round">
+              <path d="M72 645 L139 638" />
+              <path d="M66 649 L145 640" />
+              <path d="M81 651 L151 643" />
+              <path d="M91 646 L157 640" />
+            </g>
+            <g fill="#a83935" stroke="#712a29" strokeWidth={0.8}>
+              <ellipse cx={71} cy={645} rx={4.2} ry={3.4} />
+              <ellipse cx={65} cy={649} rx={4.2} ry={3.4} />
+              <ellipse cx={80} cy={651} rx={4.2} ry={3.4} />
+              <ellipse cx={90} cy={646} rx={4.2} ry={3.4} />
+            </g>
+            <path d="M48 654 H158 V697 H48 Z" fill="url(#hk-matchTray)" stroke="#6e5540" strokeWidth={1.6} />
+            <path d="M158 654 L192 633 V676 L158 697 Z" fill="#bda279" stroke="#6e5540" strokeWidth={1.6} strokeLinejoin="round" />
+            <path d="M49 655 H157 V662 H49 Z" fill="#f0e2c4" opacity=".8" />
+            <path d="M55 690 H151" stroke="#a88c64" strokeWidth={1} strokeLinecap="round" opacity=".55" />
 
-            {/* the printed paper sleeve */}
-            <rect x={976} y={662} width={152} height={42} rx={5} fill="url(#hk-matchSleeve)" stroke={WOOD_DARK} strokeWidth={2.4} />
-            <rect x={980} y={665} width={144} height={4} rx={2} fill="#fff1cf" opacity=".5" />
-            <rect x={980} y={699} width={144} height={4} fill="rgba(0,0,0,.14)" />
-            <rect x={990} y={669} width={82} height={24} rx={3} fill="#ad403b" stroke="#7d2b2b" strokeWidth={1} />
-            <rect x={994} y={672} width={74} height={2.4} rx={1.2} fill="#f0b19a" opacity=".5" />
-            <rect x={994} y={687} width={74} height={2.4} rx={1.2} fill="#6f2323" opacity=".55" />
-            <path d="M1031,674 C1036,679 1036,684 1031,690 C1026,684 1026,679 1031,674 Z" fill="#f3d493" opacity=".85" />
-            <path d="M1031,678 C1033.5,681 1033.5,684 1031,687 C1028.5,684 1028.5,681 1031,678 Z" fill="#ad403b" opacity=".8" />
-            {/* striker strip along the front edge, with a gritty grain */}
-            <rect x={980} y={694} width={144} height={8} rx={2.5} fill="#3b3126" />
-            <g fill="#8b7a62" opacity=".55">
-              {Array.from({ length: 18 }, (_, k) => (
-                <circle key={k} cx={985 + k * 8} cy={698} r={0.85} />
+            {/* Printed paper sleeve: shallow perspective, a crisp label and
+                a narrow striker, with no heavy wood-like outlines. */}
+            <path d="M148 632 L174 616 H292 L266 632 Z" fill="#df7962" stroke="#713c34" strokeWidth={1.6} strokeLinejoin="round" />
+            <path d="M266 632 L292 616 V675 L266 697 Z" fill="#873a33" stroke="#713c34" strokeWidth={1.6} strokeLinejoin="round" />
+            <rect x={148} y={632} width={118} height={65} rx={1.5} fill="url(#hk-matchSleeve)" stroke="#713c34" strokeWidth={1.6} />
+            <path d="M148 639 L155 637 V690 L148 695 Z" fill="#4d312a" />
+            <path d="M157 636 H261" stroke="#f4a086" strokeWidth={1.4} strokeLinecap="round" opacity=".65" />
+
+            <rect x={160} y={641} width={94} height={37} rx={2} fill="#f8edda" stroke="#d6b78c" strokeWidth={1.2} />
+            <rect x={164} y={645} width={86} height={29} rx={1} fill="none" stroke="#d9bd96" strokeWidth={0.8} />
+            <path d="M207 646 C210 652 216 655 214 662 C213 668 208 671 203 668 C198 665 198 659 201 655 C203 652 205 650 207 646 Z" fill="#bd4b3f" />
+            <path d="M207 655 C210 659 210 663 207 665 C204 664 203 661 207 655 Z" fill="#e8a64f" />
+
+            <rect x={151} y={684} width={112} height={10} rx={1} fill="#3c342e" />
+            <g fill="#a39480" opacity=".6">
+              {Array.from({ length: 14 }, (_, k) => (
+                <circle key={k} cx={156 + k * 8} cy={689} r={0.75} />
               ))}
             </g>
-            <rect x={980} y={694} width={144} height={1.6} rx={0.8} fill="#cbb48a" opacity=".25" />
+            <path d="M153 684 H261" stroke="#d7c3a3" strokeWidth={0.9} opacity=".35" />
 
-            {!dragMatch && <Match from={{ x: 1016, y: 676 }} to={{ x: 1085, y: 619 }} />}
+            {/* One spare match lies flat on the ledge, never floating beside
+                or sticking out of the box. */}
+            {!dragMatch && (
+              <g>
+                <ellipse cx={128} cy={730} rx={66} ry={4.5} transform="rotate(-7 128 730)" fill="rgba(0,0,0,.16)" />
+                <Match from={{ x: 72, y: 728 }} to={{ x: 184, y: 716 }} />
+              </g>
+            )}
           </g>
         )}
 
@@ -831,7 +857,7 @@ export function CloseupScene(props: Props) {
           aria-label="Match"
           onPointerDown={grabMatch}
           className="hk-grab absolute touch-none rounded-full"
-          style={{ left: 962, top: 588, width: 170, height: 110, cursor: 'grab' }}
+          style={{ left: 40, top: 610, width: 260, height: 135, cursor: 'grab' }}
         />
       )}
 
