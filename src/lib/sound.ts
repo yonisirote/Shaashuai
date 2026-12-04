@@ -1,13 +1,24 @@
 /**
- * Tiny WebAudio sound engine — no audio files to manage, no assets to load.
- * Every sound is synthesised, which also means it starts instantly on a tablet.
+ * Tiny sound engine: synthesised WebAudio effects plus the recorded cue played
+ * when a piece of chametz is found. Sound never blocks the game.
  */
 
+import chametzRecordingUrl from '../assets/chametz.m4a'
+
 let ctx: AudioContext | null = null
+let chametzRecording: HTMLAudioElement | null = null
 let muted = false
 
 export function setMuted(next: boolean) {
   muted = next
+  if (muted && chametzRecording) {
+    try {
+      chametzRecording.pause()
+      chametzRecording.currentTime = 0
+    } catch {
+      // A media interruption should never interrupt the game.
+    }
+  }
 }
 
 function audio(): AudioContext | null {
@@ -188,6 +199,24 @@ export const sfx = {
     noise({ freq: 2900, at: 0, dur: 0.22, vol: 0.1, q: 0.8 })
     noise({ freq: 1500, at: 0.06, dur: 0.16, vol: 0.05, q: 0.9 })
     tone({ freq: 660, at: 0.12, dur: 0.14, vol: 0.05, slideTo: 990 })
+  },
+  /** The supplied recording celebrates each piece found. */
+  chametz() {
+    if (muted) return
+    try {
+      if (!chametzRecording) {
+        chametzRecording = new Audio(chametzRecordingUrl)
+        chametzRecording.preload = 'auto'
+      }
+      // Reuse one element so rapid finds never layer copies of the recording.
+      chametzRecording.pause()
+      chametzRecording.currentTime = 0
+      void chametzRecording.play().catch(() => {
+        // Autoplay policy or unavailable media must not affect the find itself.
+      })
+    } catch {
+      // Audio is optional feedback; the game continues without it.
+    }
   },
   /** Morning: the ten pieces are burned. A low fire, crackles, a warm chord. */
   biur() {

@@ -186,7 +186,7 @@ export default function PesachGame() {
     setSweep({ spotId: spot.id, food, x: anchor.x, y: anchor.y, id: Date.now() })
     setFoundFoods((prev) => [...prev, food])
     sfx.sweep()
-    later(() => sfx.correct(), 340)
+    sfx.chametz()
 
     if (roomIndex >= LAST_ROOM - 1) {
       later(() => setLeaving(true), 980)

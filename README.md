@@ -44,8 +44,8 @@ npm run dev        # http://localhost:5173
 
 All three games share one skeleton: a fixed 1200×760 stage scaled as a whole
 to the viewport (layout and hit-testing math live in one coordinate space), a
-wordless feedback vocabulary, and a synthesised WebAudio sound engine with no
-audio files.
+wordless feedback vocabulary, synthesised WebAudio effects, and one recorded
+cue for finding chametz.
 
 ### Build a Sukkah
 
@@ -84,7 +84,8 @@ audio files.
 | `src/home/PesachPreview.tsx` | The living-room-at-night preview on the home card. |
 
 `src/lib/sound.ts` serves all three games; the Pesach additions are the cover
-knock, the empty-spot tap, the feather sweep and the fire whoosh.
+knock, the empty-spot tap, the feather sweep and the fire whoosh. Finding a
+piece also plays the supplied recording in `src/assets/chametz.m4a`.
 
 ## Design rules we are deliberately keeping
 
