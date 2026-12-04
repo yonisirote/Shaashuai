@@ -7,18 +7,39 @@ import chametzRecordingUrl from '../assets/chametz.m4a'
 
 let ctx: AudioContext | null = null
 let chametzRecording: HTMLAudioElement | null = null
+let chametzDone: (() => void) | null = null
+let chametzFallback: number | null = null
 let muted = false
+
+/** Let the game know the cue is over, however it ended. */
+function settleChametz() {
+  if (chametzFallback !== null) {
+    window.clearTimeout(chametzFallback)
+    chametzFallback = null
+  }
+  const done = chametzDone
+  chametzDone = null
+  done?.()
+}
+
+/** Stop the recording and release the room waiting on it. */
+export function stopChametz() {
+  if (!chametzRecording) {
+    settleChametz()
+    return
+  }
+  try {
+    chametzRecording.pause()
+    chametzRecording.currentTime = 0
+  } catch {
+    // A media interruption should never interrupt the game.
+  }
+  settleChametz()
+}
 
 export function setMuted(next: boolean) {
   muted = next
-  if (muted && chametzRecording) {
-    try {
-      chametzRecording.pause()
-      chametzRecording.currentTime = 0
-    } catch {
-      // A media interruption should never interrupt the game.
-    }
-  }
+  if (muted) stopChametz()
 }
 
 function audio(): AudioContext | null {
@@ -200,22 +221,38 @@ export const sfx = {
     noise({ freq: 1500, at: 0.06, dur: 0.16, vol: 0.05, q: 0.9 })
     tone({ freq: 660, at: 0.12, dur: 0.14, vol: 0.05, slideTo: 990 })
   },
-  /** The supplied recording celebrates each piece found. */
-  chametz() {
-    if (muted) return
+  /**
+   * The supplied recording celebrates each piece found. Resolves when it has
+   * finished, so the room can stay put until the cue is over. Muted, blocked,
+   * failed or interrupted playback resolves at once and never stalls the game.
+   */
+  chametz(): Promise<void> {
+    if (muted) return Promise.resolve()
     try {
-      if (!chametzRecording) {
-        chametzRecording = new Audio(chametzRecordingUrl)
-        chametzRecording.preload = 'auto'
+      let recording = chametzRecording
+      if (!recording) {
+        recording = new Audio(chametzRecordingUrl)
+        recording.preload = 'auto'
+        recording.addEventListener('ended', settleChametz)
+        recording.addEventListener('error', settleChametz)
+        chametzRecording = recording
       }
       // Reuse one element so rapid finds never layer copies of the recording.
-      chametzRecording.pause()
-      chametzRecording.currentTime = 0
-      void chametzRecording.play().catch(() => {
-        // Autoplay policy or unavailable media must not affect the find itself.
+      settleChametz()
+      recording.pause()
+      recording.currentTime = 0
+
+      return new Promise<void>((resolve) => {
+        chametzDone = resolve
+        // `ended` is the normal path; this only rescues a stalled element.
+        const seconds = Number.isFinite(recording.duration) ? recording.duration : 6
+        chametzFallback = window.setTimeout(settleChametz, Math.min(30_000, seconds * 1000 + 2_000))
+        const playback = recording.play()
+        if (playback) playback.catch(settleChametz)
       })
     } catch {
       // Audio is optional feedback; the game continues without it.
+      return Promise.resolve()
     }
   },
   /** Morning: the ten pieces are burned. A low fire, crackles, a warm chord. */

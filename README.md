@@ -79,13 +79,15 @@ cue for finding chametz.
 | `src/pesach/FoodArt.tsx` | One 100×100 drawing per food. Chametz and non-chametz share the style; the difference is knowledge. |
 | `src/pesach/Covers.tsx` | Every movable cover: cushions, drawers, cabinet doors, fridge, oven, bins, rugs, clothes, food containers. |
 | `src/pesach/CandleCursor.tsx` | The candle-and-feather pointer. The ring is the exact hit point, with the tools balanced below it and the light centred on the search. |
-| `src/pesach/PesachGame.tsx` | The state machine: deal a room, lift covers, reveal food, sweep up the chametz, blackout to the next room, finale. |
+| `src/pesach/PesachGame.tsx` | The state machine: deal a room, lift covers, reveal food, sweep up the chametz, hold the room for its recording, blackout to the next room, finale. |
 | `src/pesach/Finale.tsx` | Morning: the ten collected pieces on the biur chametz fire. |
 | `src/home/PesachPreview.tsx` | The living-room-at-night preview on the home card. |
 
 `src/lib/sound.ts` serves all three games; the Pesach additions are the cover
 knock, the empty-spot tap, the feather sweep and the fire whoosh. Finding a
-piece also plays the supplied recording in `src/assets/chametz.m4a`.
+piece also plays the supplied recording in `src/assets/chametz.m4a`, and the
+room waits for it before the blackout; muted or failed playback moves on at
+once, so the game never stalls.
 
 ## Design rules we are deliberately keeping
 

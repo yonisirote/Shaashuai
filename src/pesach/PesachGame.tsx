@@ -11,7 +11,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
-import { setMuted, sfx } from '../lib/sound'
+import { setMuted, sfx, stopChametz } from '../lib/sound'
 import { CandleCursor } from './CandleCursor'
 import { CoverArt } from './Covers'
 import { FinaleScene } from './Finale'
@@ -65,6 +65,7 @@ export default function PesachGame() {
   const [isMuted, setIsMuted] = useState(false)
 
   const stageRef = useRef<HTMLDivElement>(null)
+  const alive = useRef(true)
   const timers = useRef<number[]>([])
   const snackTimer = useRef<number | null>(null)
   const dustTimer = useRef<number | null>(null)
@@ -99,14 +100,16 @@ export default function PesachGame() {
     return () => window.clearTimeout(t)
   }, [phase])
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
       for (const t of timers.current) window.clearTimeout(t)
       if (snackTimer.current) window.clearTimeout(snackTimer.current)
       if (dustTimer.current) window.clearTimeout(dustTimer.current)
-    },
-    [],
-  )
+      stopChametz()
+    }
+  }, [])
 
   // ------------------------------------------------------------ light
 
@@ -182,27 +185,28 @@ export default function PesachGame() {
       return
     }
 
-    // Found it. The feather sweeps, the counter fills, and the room gives way.
+    // Found it. The feather sweeps and the counter fills at once, but the room
+    // stays put until the celebration recording finishes. Muted or failed
+    // playback resolves immediately, so the game can never hang here.
     setSweep({ spotId: spot.id, food, x: anchor.x, y: anchor.y, id: Date.now() })
     setFoundFoods((prev) => [...prev, food])
     sfx.sweep()
-    sfx.chametz()
 
-    if (roomIndex >= LAST_ROOM - 1) {
-      later(() => setLeaving(true), 980)
+    const leaveRoom = () => {
+      if (!alive.current) return
+      setLeaving(true)
       later(() => {
-        setPhase('finale')
+        if (roomIndex >= LAST_ROOM - 1) {
+          setPhase('finale')
+          setSweep(null)
+        } else {
+          startRoom(roomIndex + 1)
+        }
         setLeaving(false)
-        setSweep(null)
-      }, 1550)
-      return
+      }, 570)
     }
 
-    later(() => setLeaving(true), 980)
-    later(() => {
-      startRoom(roomIndex + 1)
-      setLeaving(false)
-    }, 1550)
+    void sfx.chametz().then(leaveRoom, leaveRoom)
   }
 
   function restart() {
