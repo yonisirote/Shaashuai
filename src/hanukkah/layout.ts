@@ -132,7 +132,7 @@ export const CANDLE_COLORS: CandleColor[] = [
   { id: 'blue', label: 'Blue candle', hex: '#4a7de0' },
   { id: 'purple', label: 'Purple candle', hex: '#9a5fd0' },
   { id: 'pink', label: 'Pink candle', hex: '#ef7dbb' },
-  { id: 'brown', label: 'Brown candle', hex: '#8a5a36' },
+  { id: 'white', label: 'White candle', hex: '#f7f3eb' },
 ]
 
 // ---------------------------------------------------------------- helpers
